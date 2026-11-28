@@ -397,7 +397,106 @@
 
     .terminal-title .file { color: var(--green-dim); }
 
-    /* ── Stats Bar ────────────────────────────────────────── */
+    
+    /* ── Score Deduction Ledger ───────────────────────────── */
+    .deduction-ledger {
+      background: #060806;
+      border: 1px solid var(--border-green);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      font-family: var(--font-mono);
+      box-shadow: 0 0 25px rgba(0, 255, 65, 0.08);
+      position: relative;
+    }
+
+    .deduction-ledger-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px dashed var(--border-green);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .ledger-title {
+      color: var(--green);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .ledger-starting {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 0.65rem;
+    }
+
+    .ledger-starting .pts-100 {
+      color: var(--cyan);
+    }
+
+    .ledger-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin: 0.75rem 0;
+      padding-left: 0.25rem;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: baseline;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .ledger-minus {
+      color: var(--red);
+      font-weight: 700;
+      min-width: 50px;
+      display: inline-block;
+    }
+
+    .ledger-rule {
+      color: #ff9999;
+      font-weight: 600;
+    }
+
+    .ledger-line-ref {
+      margin-left: auto;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .ledger-divider {
+      height: 1px;
+      background: var(--border-green);
+      margin: 0.85rem 0;
+    }
+
+    .ledger-final {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      color: var(--text-bright);
+    }
+
+    .ledger-final-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-shadow: 0 0 15px currentColor;
+    }
+
+    .ledger-final-val.good { color: var(--green); }
+    .ledger-final-val.warn { color: var(--amber); }
+    .ledger-final-val.crit { color: var(--red); }
+
+/* ── Stats Bar ────────────────────────────────────────── */
     .stats-row {
       display: flex;
       align-items: center;
@@ -2005,70 +2104,16 @@ public class PaymentService {
     function clientEngine(code, lang, filename) {
       const lines = code.split('\n');
       const issues = [];
+      const deductions = [];
+
       let secD = 0, qualD = 0, maintD = 0, styleD = 0;
 
-      // 1. String comparison with == or !=
-      for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        if (/(==|!=)\s*"[^"]+"|"[^"]*"\s*(==|!=)/.test(l)) {
-          qualD += 25;
-          issues.push({
-            severity: "WARNING",
-            category: "quality",
-            title: "String Reference Comparison with == (Bug Risk)",
-            file: filename,
-            line: i + 1,
-            impact: "High",
-            explanation: "In Java, strings must be compared using .equals() rather than ==. The == operator tests reference memory identity, not character contents.",
-            fix: "// Use .equals() for string value comparison:\nif (\"Abhijit\".equals(name)) {\n    System.out.println(\"Hello \" + name);\n}"
-          });
-          break;
-        }
-      }
-
-      // 2. Loop off-by-one boundary (ArrayIndexOutOfBoundsException)
-      for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        if (/for\s*\([^;]+;\s*\w+\s*<=\s*(\w+)\.(length|size\(\))/i.test(l)) {
-          qualD += 30;
-          issues.push({
-            severity: "CRITICAL",
-            category: "quality",
-            title: "Array Off-by-One Loop Boundary (ArrayIndexOutOfBoundsException)",
-            file: filename,
-            line: i + 1,
-            impact: "High",
-            explanation: "Loop condition uses <= array.length. Arrays are 0-indexed (indices 0 to length - 1). Accessing index equal to length throws an immediate runtime ArrayIndexOutOfBoundsException.",
-            fix: "// Change <= to < to avoid ArrayIndexOutOfBoundsException:\nfor (int i = 0; i < numbers.length; i++) {\n    System.out.println(numbers[i]);\n}"
-          });
-          break;
-        }
-      }
-
-      // 3. Potential division by zero
-      for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        if (/\/\s*0\b|\bdivide\s*\([^,]+,\s*(0\b|[a-zA-Z_]\w*\b)/i.test(l)) {
-          qualD += 25;
-          issues.push({
-            severity: "CRITICAL",
-            category: "quality",
-            title: "Potential Division by Zero (ArithmeticException)",
-            file: filename,
-            line: i + 1,
-            impact: "High",
-            explanation: "Division operation or divide() call with potential zero divisor detected. Dividing by zero in Java throws an unhandled java.lang.ArithmeticException: / by zero.",
-            fix: "// Guard against zero divisor:\nif (b != 0) {\n    System.out.println(\"Result: \" + divide(a, b));\n} else {\n    System.err.println(\"Error: Divisor cannot be zero\");\n}"
-          });
-          break;
-        }
-      }
-
-      // 4. SQL Injection (OWASP A03)
+      // 1. SQL Injection (OWASP A03) [-10]
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
         if (/(SELECT|INSERT|UPDATE|DELETE|WHERE)\b/i.test(l) && l.includes('+')) {
           secD += 30;
+          deductions.push({ points: 10, rule: "SQL Injection", line: i + 1 });
           issues.push({
             severity: "CRITICAL",
             category: "security",
@@ -2083,10 +2128,11 @@ public class PaymentService {
         }
       }
 
-      // 5. Hardcoded Credentials (OWASP A07)
+      // 2. Hardcoded Credentials (OWASP A07) [-8]
       for (let i = 0; i < lines.length; i++) {
         if (/("sk_live[a-zA-Z0-9_]+"|"admin123456"|password\s*=\s*"[^"]+"|API_KEY\s*=\s*"[^"]+")/i.test(lines[i])) {
           secD += 25;
+          deductions.push({ points: 8, rule: "Hardcoded Secret", line: i + 1 });
           issues.push({
             severity: "CRITICAL",
             category: "security",
@@ -2101,46 +2147,71 @@ public class PaymentService {
         }
       }
 
-      // 6. Insecure PRNG (java.util.Random)
+      // 3. Potential Division by Zero [-8]
       for (let i = 0; i < lines.length; i++) {
-        if (lines[i].includes('new Random()')) {
-          secD += 15;
+        const l = lines[i];
+        if (/\/\s*0\b|\bdivide\s*\([^,]+,\s*(0\b|[a-zA-Z_]\w*\b)/i.test(l)) {
+          qualD += 25;
+          deductions.push({ points: 8, rule: "Division by Zero", line: i + 1 });
           issues.push({
-            severity: "WARNING",
-            category: "security",
-            title: "Insecure PRNG (java.util.Random)",
+            severity: "CRITICAL",
+            category: "quality",
+            title: "Potential Division by Zero (ArithmeticException)",
             file: filename,
             line: i + 1,
-            impact: "Medium",
-            explanation: "java.util.Random generates predictable numbers. For security tokens, session IDs, or cryptographic keys, use java.security.SecureRandom.",
-            fix: "import java.security.SecureRandom;\nSecureRandom rng = new SecureRandom();"
+            impact: "High",
+            explanation: "Division operation or divide() call with potential zero divisor detected. Dividing by zero in Java throws an unhandled java.lang.ArithmeticException: / by zero.",
+            fix: "// Guard against zero divisor:\nif (b != 0) {\n    System.out.println(\"Result: \" + divide(a, b));\n} else {\n    System.err.println(\"Error: Divisor cannot be zero\");\n}"
           });
           break;
         }
       }
 
-      // 7. Unclosed I/O Stream Leak
+      // 4. String Reference Comparison with == [-6]
       for (let i = 0; i < lines.length; i++) {
-        if (/new\s+(FileInputStream|FileReader|BufferedReader|Scanner|Socket|Connection)/.test(lines[i]) && !code.includes('try (')) {
-          maintD += 20;
+        const l = lines[i];
+        if (/(==|!=)\s*"[^"]+"|"[^"]*"\s*(==|!=)/.test(l)) {
+          qualD += 25;
+          deductions.push({ points: 6, rule: "String Comparison (==)", line: i + 1 });
           issues.push({
             severity: "WARNING",
-            category: "maintainability",
-            title: "Unclosed I/O Stream / Resource Leak",
+            category: "quality",
+            title: "String Reference Comparison with == (Bug Risk)",
             file: filename,
             line: i + 1,
-            impact: "Medium",
-            explanation: "Streams and connection handles allocated without try-with-resources cause OS file descriptor exhaustion under production load.",
-            fix: "// Use try-with-resources for automatic resource closing:\ntry (FileInputStream fis = new FileInputStream(\"config.properties\")) {\n    fis.read();\n}"
+            impact: "High",
+            explanation: "In Java, strings must be compared using .equals() rather than ==. The == operator tests reference memory identity, not character contents.",
+            fix: "// Use .equals() for string value comparison:\nif (\"Abhijit\".equals(name)) {\n    System.out.println(\"Hello \" + name);\n}"
           });
           break;
         }
       }
 
-      // 8. Empty Swallowed Catch Block
+      // 5. Array Loop Off-by-One Boundary [-6]
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (/for\s*\([^;]+;\s*\w+\s*<=\s*(\w+)\.(length|size\(\))/i.test(l)) {
+          qualD += 30;
+          deductions.push({ points: 6, rule: "Array Off-by-One Loop", line: i + 1 });
+          issues.push({
+            severity: "CRITICAL",
+            category: "quality",
+            title: "Array Off-by-One Loop Boundary (ArrayIndexOutOfBoundsException)",
+            file: filename,
+            line: i + 1,
+            impact: "High",
+            explanation: "Loop condition uses <= array.length. Arrays are 0-indexed (indices 0 to length - 1). Accessing index equal to length throws an immediate runtime ArrayIndexOutOfBoundsException.",
+            fix: "// Change <= to < to avoid ArrayIndexOutOfBoundsException:\nfor (int i = 0; i < numbers.length; i++) {\n    System.out.println(numbers[i]);\n}"
+          });
+          break;
+        }
+      }
+
+      // 6. Empty Swallowed Catch Block [-4]
       for (let i = 0; i < lines.length; i++) {
         if (/catch\s*\([^)]+\)\s*\{\s*\}/.test(lines[i]) || (lines[i].includes('catch') && lines[i+1] && lines[i+1].trim() === '}')) {
           qualD += 20;
+          deductions.push({ points: 4, rule: "Empty Catch", line: i + 1 });
           issues.push({
             severity: "WARNING",
             category: "quality",
@@ -2155,10 +2226,66 @@ public class PaymentService {
         }
       }
 
-      // 9. Direct System.out.println
+      // 7. Unclosed I/O Stream Leak [-4]
+      for (let i = 0; i < lines.length; i++) {
+        if (/new\s+(FileInputStream|FileReader|BufferedReader|Scanner|Socket|Connection)/.test(lines[i]) && !code.includes('try (')) {
+          maintD += 20;
+          deductions.push({ points: 4, rule: "Resource Leak", line: i + 1 });
+          issues.push({
+            severity: "WARNING",
+            category: "maintainability",
+            title: "Unclosed I/O Stream / Resource Leak",
+            file: filename,
+            line: i + 1,
+            impact: "Medium",
+            explanation: "Streams and connection handles allocated without try-with-resources cause OS file descriptor exhaustion under production load.",
+            fix: "// Use try-with-resources for automatic resource closing:\ntry (FileInputStream fis = new FileInputStream(\"config.properties\")) {\n    fis.read();\n}"
+          });
+          break;
+        }
+      }
+
+      // 8. Long Method [-3]
+      if (lines.length > 28) {
+        maintD += 15;
+        deductions.push({ points: 3, rule: "Long Method", line: 1 });
+        issues.push({
+          severity: "SUGGESTION",
+          category: "maintainability",
+          title: "Long Method (> 25 Lines)",
+          file: filename,
+          line: 1,
+          impact: "Medium",
+          explanation: "Method contains many top-level statements. Consider decomposing into smaller, single-responsibility helper methods.",
+          fix: "// Extract helper methods:\nprivate void helperMethod() {\n    // ...\n}"
+        });
+      }
+
+      // 9. Magic Numbers [-2]
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (/(?:[=<>+*/,(]s*)([2-9]d*|d{2,})(?:s*[;,)+-*/])/g.test(l) && !l.includes("numbers =") && !l.includes("String API_KEY")) {
+          styleD += 15;
+          deductions.push({ points: 2, rule: "Magic Numbers", line: i + 1 });
+          issues.push({
+            severity: "SUGGESTION",
+            category: "style",
+            title: "Magic Number (Unnamed Numeric Constant)",
+            file: filename,
+            line: i + 1,
+            impact: "Low",
+            explanation: "Unnamed numeric constants found inline. Replace with a named constant (e.g. private static final int MAX_LIMIT = ...) that explains meaning.",
+            fix: "private static final int DEFAULT_VALUE = 10;"
+          });
+          break;
+        }
+      }
+
+      // 10. Direct System.out.println [-2]
       for (let i = 0; i < lines.length; i++) {
         if (lines[i].includes('System.out.print') || lines[i].includes('System.err.print')) {
           styleD += 15;
+          deductions.push({ points: 2, rule: "Direct System.out", line: i + 1 });
           issues.push({
             severity: "SUGGESTION",
             category: "style",
@@ -2173,12 +2300,14 @@ public class PaymentService {
         }
       }
 
-      // Calculate scores
+      // Calculate final score using deductions: Starting 100 - totalDeductions
+      const totalDeductions = deductions.reduce((sum, d) => sum + d.points, 0);
+      const overall = Math.max(0, 100 - totalDeductions);
+
       const secScore = Math.max(10, Math.min(100, Math.round(100 - secD)));
       const qualScore = Math.max(10, Math.min(100, Math.round(100 - qualD)));
       const maintScore = Math.max(10, Math.min(100, Math.round(100 - maintD)));
       const styleScore = Math.max(10, Math.min(100, Math.round(100 - styleD)));
-      const overall = Math.round((secScore + qualScore + maintScore + styleScore) / 4);
 
       let verdict = "production_ready";
       if (overall < 60) verdict = "critical_risks";
@@ -2197,6 +2326,8 @@ public class PaymentService {
         filename,
         originalCode: code,
         refactorCode: issues.length > 0 ? smartFix : code,
+        startingScore: 100,
+        deductions,
         overallScore: overall,
         secScore,
         qualScore,
@@ -2215,22 +2346,52 @@ public class PaymentService {
 
     // ── Process Backend Result ────────────────────────────
     function processBackend(origCode, br) {
+      const rulePointsMap = {
+        'SQL_INJECTION': 10, 'Sql Injection': 10, 'SQL Injection': 10,
+        'HARDCODED_SECRET': 8, 'Hardcoded Secret': 8,
+        'EMPTY_CATCH': 4, 'Empty Catch': 4,
+        'LONG_METHOD': 3, 'Long Method': 3,
+        'MAGIC_NUMBER': 2, 'Magic Number': 2, 'Magic Numbers': 2,
+        'DEEP_NESTING': 3, 'Deep Nesting': 3,
+        'GENERIC_CATCH': 3, 'Generic Catch': 3,
+        'SYSTEM_OUT': 2, 'System Out': 2, 'Direct System.out': 2,
+        'TODO': 1, 'COMPLEXITY': 4
+      };
+
+      const deductions = [];
       const issues = (br.issues || []).map(bi => {
         const sev = (bi.severity || 'LOW').toUpperCase();
         let ns = 'SUGGESTION';
         if (sev === 'CRITICAL') ns = 'CRITICAL';
         else if (sev === 'HIGH' || sev === 'MEDIUM') ns = 'WARNING';
-        return { severity: ns, category: bi.category || 'quality', title: bi.rule || 'Code Issue', file: br.filename || 'UserService.java', line: bi.line || 1, impact: ns === 'CRITICAL' ? 'High' : (ns === 'WARNING' ? 'Medium' : 'Low'), explanation: bi.message || 'Potential code issue detected.', fix: bi.suggestion || '// Apply recommended pattern' };
+
+        const ruleName = bi.rule || 'Code Issue';
+        const pts = rulePointsMap[ruleName] || (sev === 'CRITICAL' ? 10 : (sev === 'HIGH' ? 8 : (sev === 'MEDIUM' ? 4 : 2)));
+        deductions.push({ points: pts, rule: ruleName, line: bi.line || 1 });
+
+        return { severity: ns, category: bi.category || 'quality', title: ruleName, file: br.filename || 'UserService.java', line: bi.line || 1, impact: ns === 'CRITICAL' ? 'High' : (ns === 'WARNING' ? 'Medium' : 'Low'), explanation: bi.message || 'Potential code issue detected.', fix: bi.suggestion || '// Apply recommended pattern' };
       });
 
-      const mult = v => v <= 10 ? Math.round(v * 10) : Math.round(v);
-      const secScore = mult(br.secScore || 10);
-      const qualScore = mult(br.qualScore || 10);
-      const maintScore = mult(br.maintScore || 10);
-      const styleScore = 95;
-      const overall = Math.round((secScore + qualScore + maintScore + styleScore) / 4);
+      const totalDeductions = deductions.reduce((sum, d) => sum + d.points, 0);
+      const overall = Math.max(0, 100 - totalDeductions);
 
-      lastReportData = { lang: 'java', filename: br.filename || 'UserService.java', originalCode: origCode, refactorCode: codeSamples.java[2].code, overallScore: overall, secScore, qualScore, maintScore, styleScore, verdict: br.verdict || 'analysis_complete', aiReview: br.aiReview, issues, timestamp: br.reviewDate || new Date().toISOString() };
+      lastReportData = {
+        lang: 'java',
+        filename: br.filename || 'UserService.java',
+        originalCode: origCode,
+        refactorCode: codeSamples[5] ? codeSamples[5].code : origCode,
+        startingScore: 100,
+        deductions,
+        overallScore: overall,
+        secScore: Math.max(20, 100 - (totalDeductions * 2)),
+        qualScore: Math.max(20, 100 - (totalDeductions * 2)),
+        maintScore: 85,
+        styleScore: 90,
+        verdict: overall >= 85 ? 'production_ready' : (overall >= 60 ? 'refactor_recommended' : 'critical_risks'),
+        aiReview: br.aiReview,
+        issues,
+        timestamp: br.reviewDate || new Date().toISOString()
+      };
 
       renderReport(lastReportData);
       analyzeBtn.disabled = false;
@@ -2251,7 +2412,37 @@ public class PaymentService {
       const dash = Math.round((d.overallScore / 100) * 283);
 
       reportView.innerHTML = `
-        <!-- Score Card -->
+        <!-- Score Deduction Ledger Card -->
+        <div class="deduction-ledger">
+          <div class="deduction-ledger-header">
+            <span class="ledger-title">$ score_deduction_ledger</span>
+            <button class="btn btn-ghost btn-sm" onclick="copyLedgerText()" style="padding: 0.15rem 0.5rem; font-size: 0.68rem;">copy ledger</button>
+          </div>
+          <div class="ledger-starting">
+            Starting Score: <span class="pts-100">100</span>
+          </div>
+          <div class="ledger-rows">
+            ${d.deductions && d.deductions.length > 0 ? d.deductions.map(item => `
+              <div class="ledger-row">
+                <span class="ledger-minus">-${item.points}</span>
+                <span class="ledger-rule">${item.rule}</span>
+                <span class="ledger-line-ref">L${item.line}</span>
+              </div>
+            `).join('') : `
+              <div class="ledger-row" style="color: var(--green);">
+                <span>+0 No deductions (Clean code)</span>
+              </div>
+            `}
+          </div>
+          <div class="ledger-divider"></div>
+          <div class="ledger-final">
+            <span>Final Score:</span>
+            <span class="ledger-final-val ${d.overallScore >= 80 ? 'good' : (d.overallScore >= 60 ? 'warn' : 'crit')}">${d.overallScore}</span>
+          </div>
+        </div>
+
+        `;
+<!-- Score Card -->
         <div class="score-card">
           <div class="gauge-box">
             <svg viewBox="0 0 100 100">
@@ -2543,6 +2734,22 @@ public class PaymentService {
       t.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    
+    function copyLedgerText() {
+      if (!lastReportData) return;
+      const d = lastReportData;
+      let text = "Starting Score: 100\n\n";
+      if (d.deductions && d.deductions.length > 0) {
+        d.deductions.forEach(item => {
+          text += "-" + item.points + " " + item.rule + "\n";
+        });
+      } else {
+        text += "No deductions (Clean code)\n";
+      }
+      text += "\nFinal Score: " + d.overallScore;
+      navigator.clipboard.writeText(text).then(() => toast('ledger copied to clipboard'));
     }
 
     window.addEventListener('DOMContentLoaded', init);
