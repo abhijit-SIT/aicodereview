@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Code Reviewer // Terminal</title>
+  <title>Java AI Code Reviewer // Terminal [JVM 17/21]</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1285,7 +1285,7 @@
     <nav>
       <a class="nav-logo" href="#">
         <span class="prompt">$</span>
-        <span class="path">~/ai-code-reviewer</span>
+        <span class="path">~/java-code-reviewer</span>
         <span class="blink-cursor"></span>
       </a>
       <ul class="nav-links">
@@ -1343,8 +1343,8 @@
           <div class="stat-label">owasp rules</div>
         </div>
         <div class="stat-item">
-          <div class="stat-value">3 langs</div>
-          <div class="stat-label">java / py / js</div>
+          <div class="stat-value">Java 17/21</div>
+          <div class="stat-label">JVM AST engine</div>
         </div>
         <div class="stat-item">
           <div class="stat-value">85%</div>
@@ -1378,18 +1378,14 @@
           </div>
 
           <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <div class="lang-switcher">
-              <label style="font-size: 0.72rem; color: var(--text-dim);">lang:</label>
-              <select id="langSelect" class="lang-select" onchange="onLanguageChange()">
-                <option value="java" selected>java</option>
-                <option value="python">python</option>
-                <option value="javascript">javascript</option>
-              </select>
+            <div class="java-badge" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(0, 255, 65, 0.08); border: 1px solid var(--border-green); color: var(--green); padding: 0.25rem 0.65rem; border-radius: var(--radius); font-size: 0.75rem; font-weight: 700;">
+              <span>☕</span>
+              <span>Java 17+ / 21</span>
             </div>
 
-            <label class="btn btn-ghost btn-sm" style="cursor: pointer;" title="Upload file">
-              ↑ upload
-              <input type="file" id="fileInput" style="display: none;" onchange="handleFileUpload(event)" accept=".java,.py,.js,.txt" />
+            <label class="btn btn-ghost btn-sm" style="cursor: pointer;" title="Upload Java file">
+              ↑ upload .java
+              <input type="file" id="fileInput" style="display: none;" onchange="handleFileUpload(event)" accept=".java" />
             </label>
           </div>
         </div>
@@ -1680,46 +1676,178 @@
           ? 'http://localhost:8080' : '');
 
     // ── Sample Code Databases ────────────────────────────
-    const codeSamples = {
-      java: [
-        {
-          id: "common_bugs", title: "⚠️ common_bugs", filename: "TestCode.java",
-          code: "public class TestCode {\n    public static void main(String[] args) {\n        int a = 10;\n        int b = 0;\n        System.out.println(\"Result: \" + divide(a, b));\n\n        String name = \"Abhijit\";\n\n        if (name == \"Abhijit\") {\n            System.out.println(\"Hello \" + name);\n        }\n\n        int[] numbers = {1, 2, 3, 4, 5};\n\n        for (int i = 0; i <= numbers.length; i++) {\n            System.out.println(numbers[i]);\n        }\n    }\n\n    public static int divide(int x, int y) {\n        return x / y;\n    }\n}"
-        },
-        {
-          id: 'combo', title: '🚨 vuln_combo', filename: 'UserService.java',
-          code: `package com.example.service;\n\nimport java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.ResultSet;\nimport java.io.FileInputStream;\nimport java.util.Random;\n\npublic class UserService {\n\n    // Hardcoded Secret\n    private static final String API_KEY = "sk_live_99482718402947291048";\n    private static final String DB_PASS = "admin123456";\n\n    public void processUser(String userId, String userInput) {\n        // SQL Injection Vulnerability\n        String query = "SELECT * FROM users WHERE id = '" + userId + "' AND active = 1";\n\n        try {\n            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost/db", "root", DB_PASS);\n            ResultSet rs = conn.createStatement().executeQuery(query);\n\n            while (rs.next()) {\n                System.out.println("Loaded user: " + rs.getString("name"));\n            }\n\n            FileInputStream fis = new FileInputStream("config.properties");\n            fis.read();\n\n            Random rng = new Random();\n            int token = rng.nextInt(999999);\n\n        } catch (Exception e) {\n            // Empty swallowed catch block\n        }\n    }\n}`
-        },
-        {
-          id: 'sqli', title: '🛡 sql_injection', filename: 'AuthController.java',
-          code: `package com.example.controller;\n\nimport java.sql.Connection;\nimport java.sql.Statement;\n\npublic class AuthController {\n    public boolean login(Connection conn, String user, String pass) {\n        String sql = "SELECT * FROM accounts WHERE username = '" + user + "' AND password = '" + pass + "'";\n        try {\n            Statement stmt = conn.createStatement();\n            return stmt.executeQuery(sql).next();\n        } catch (Exception e) {\n            e.printStackTrace();\n            return false;\n        }\n    }\n}`
-        },
-        {
-          id: 'clean', title: '✅ clean_code', filename: 'PaymentService.java',
-          code: `package com.example.service;\n\nimport java.sql.Connection;\nimport java.sql.PreparedStatement;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.security.SecureRandom;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\n\npublic class PaymentService {\n    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);\n    private final SecureRandom secureRandom = new SecureRandom();\n\n    public boolean verifyAccount(Connection conn, String accountId) {\n        String sql = "SELECT balance FROM accounts WHERE account_id = ?";\n        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {\n            pstmt.setString(1, accountId);\n            try (ResultSet rs = pstmt.executeQuery()) {\n                if (rs.next()) {\n                    log.info("Account verified successfully");\n                    return true;\n                }\n            }\n        } catch (SQLException e) {\n            log.error("Database query failed for account: {}", accountId, e);\n        }\n        return false;\n    }\n}`
+    const codeSamples = [
+      {
+        id: "common_bugs",
+        title: "⚠️ common_bugs",
+        filename: "TestCode.java",
+        code: `public class TestCode {
+    public static void main(String[] args) {
+        int a = 10;
+        int b = 0;
+        System.out.println("Result: " + divide(a, b));
+
+        String name = "Abhijit";
+
+        if (name == "Abhijit") {
+            System.out.println("Hello " + name);
         }
-      ],
-      python: [
-        {
-          id: 'py_vuln', title: '🚨 py_vulns', filename: 'auth_handler.py',
-          code: `import os\nimport subprocess\nimport hashlib\n\nAPI_SECRET = "sk_live_py_9928172645"\nDEFAULT_SALT = "hardcoded_salt_123"\n\ndef run_backup(user_input):\n    os.system("tar -czf backup.tar.gz " + user_input)\n    token = hashlib.md5(user_input.encode()).hexdigest()\n    result = eval(user_input)\n    return result\n\ndef query_user(cursor, username):\n    query = f"SELECT * FROM users WHERE username = '{username}'"\n    cursor.execute(query)\n    return cursor.fetchall()\n\ndef bad_exception_handling():\n    try:\n        data = open("missing.txt").read()\n    except Exception:\n        pass\n`
-        },
-        {
-          id: 'py_clean', title: '✅ clean_py', filename: 'safe_service.py',
-          code: `import os\nimport subprocess\nimport hashlib\nimport secrets\nimport logging\n\nlogger = logging.getLogger(__name__)\n\ndef run_backup_safe(safe_filename: str):\n    subprocess.run(["tar", "-czf", "backup.tar.gz", safe_filename], check=True)\n\ndef secure_token(raw_string: str) -> str:\n    salt = secrets.token_hex(16)\n    return hashlib.sha256((raw_string + salt).encode()).hexdigest()\n\ndef query_user_safe(cursor, username: str):\n    cursor.execute("SELECT * FROM users WHERE username = %s", (username,))\n    return cursor.fetchall()\n`
+
+        int[] numbers = {1, 2, 3, 4, 5};
+
+        for (int i = 0; i <= numbers.length; i++) {
+            System.out.println(numbers[i]);
         }
-      ],
-      javascript: [
-        {
-          id: 'js_vuln', title: '🚨 js_vulns', filename: 'userRoutes.js',
-          code: `const express = require('express');\nconst router = express.Router();\n\nconst JWT_SECRET = "super_secret_jwt_token_12345";\n\nrouter.post('/profile', (req, res) => {\n    const userInput = req.body.bio;\n    document.getElementById('bio').innerHTML = userInput;\n    eval("var userStatus = " + req.body.status);\n    const resetToken = Math.random().toString(36).substring(7);\n\n    try {\n        database.save(req.body);\n    } catch (e) {\n    }\n\n    res.json({ success: true, token: resetToken });\n});\n\nmodule.exports = router;\n`
-        },
-        {
-          id: 'js_clean', title: '✅ clean_js', filename: 'safeRoutes.js',
-          code: `const express = require('express');\nconst crypto = require('crypto');\nconst router = express.Router();\n\nconst JWT_SECRET = process.env.JWT_SECRET;\n\nrouter.post('/profile', async (req, res) => {\n    try {\n        const resetToken = crypto.randomBytes(24).toString('hex');\n        await database.saveUser(req.body);\n        res.status(200).json({ success: true, token: resetToken });\n    } catch (err) {\n        console.error('Error saving profile:', err);\n        res.status(500).json({ error: 'Internal Server Error' });\n    }\n});\n\nmodule.exports = router;\n`
+    }
+
+    public static int divide(int x, int y) {
+        return x / y;
+    }
+}`
+      },
+      {
+        id: "combo",
+        title: "🚨 vuln_combo",
+        filename: "UserService.java",
+        code: `package com.example.service;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.io.FileInputStream;
+import java.util.Random;
+
+public class UserService {
+
+    // Hardcoded Secret
+    private static final String API_KEY = "sk_live_99482718402947291048";
+    private static final String DB_PASS = "admin123456";
+
+    public void processUser(String userId, String userInput) {
+        // SQL Injection Vulnerability
+        String query = "SELECT * FROM users WHERE id =  + userId +  AND active = 1";
+
+        try {
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost/db", "root", DB_PASS);
+            ResultSet rs = conn.createStatement().executeQuery(query);
+
+            while (rs.next()) {
+                System.out.println("Loaded user: " + rs.getString("name"));
+            }
+
+            FileInputStream fis = new FileInputStream("config.properties");
+            fis.read();
+
+            Random rng = new Random();
+            int token = rng.nextInt(999999);
+
+        } catch (Exception e) {
+            // Empty swallowed catch block
         }
-      ]
-    };
+    }
+}`
+      },
+      {
+        id: "sqli",
+        title: "🛡 sql_injection",
+        filename: "AuthController.java",
+        code: `package com.example.controller;
+
+import java.sql.Connection;
+import java.sql.Statement;
+
+public class AuthController {
+    public boolean login(Connection conn, String user, String pass) {
+        // OWASP A03: SQL Injection via concatenation
+        String sql = "SELECT * FROM accounts WHERE username =  + user +  AND password =  + pass + ";
+        try {
+            Statement stmt = conn.createStatement();
+            return stmt.executeQuery(sql).next();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+}`
+      },
+      {
+        id: "resource_leak",
+        title: "⚙ resource_leak",
+        filename: "FileProcessor.java",
+        code: `package com.example.util;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+
+public class FileProcessor {
+    public String readConfig(String path) throws IOException {
+        // Unclosed FileInputStream stream leak
+        FileInputStream fis = new FileInputStream(path);
+        byte[] data = new byte[fis.available()];
+        fis.read(data);
+        return new String(data);
+    }
+}`
+      },
+      {
+        id: "swallowed_catch",
+        title: "🧹 swallowed_catch",
+        filename: "DataService.java",
+        code: `package com.example.service;
+
+import java.sql.SQLException;
+
+public class DataService {
+    public void executeTransaction() {
+        try {
+            // Risky operation
+            performDbCall();
+        } catch (Exception e) {
+            // Swallowed exception with no logging or recovery
+        }
+    }
+
+    private void performDbCall() throws SQLException {
+        throw new SQLException("Connection timeout");
+    }
+}`
+      },
+      {
+        id: "clean",
+        title: "✅ clean_java",
+        filename: "PaymentService.java",
+        code: `package com.example.service;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.security.SecureRandom;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class PaymentService {
+    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
+    private final SecureRandom secureRandom = new SecureRandom();
+
+    public boolean verifyAccount(Connection conn, String accountId) {
+        String sql = "SELECT balance FROM accounts WHERE account_id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, accountId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    log.info("Account verified successfully");
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            log.error("Database query failed for account: {}", accountId, e);
+        }
+        return false;
+    }
+}`
+      }
+    ];
 
     // ── DOM Elements ─────────────────────────────────────
     const editor = document.getElementById('codeEditor');
@@ -1758,18 +1886,10 @@
       });
     }
 
-    function onLanguageChange() {
-      activeLanguage = document.getElementById('langSelect').value;
-      renderSamplesBar();
-      loadSample(0);
-      toast(`switched to ${activeLanguage} mode`);
-    }
-
     function renderSamplesBar() {
-      const list = codeSamples[activeLanguage] || [];
       samplesBar.innerHTML = `
-        <span class="samples-label">$ presets:</span>
-        ${list.map((s, i) => `
+        <span class="samples-label">$ java_presets:</span>
+        ${codeSamples.map((s, i) => `
           <button class="sample-pill ${i === 0 ? 'active' : ''}" onclick="loadSample(${i})">
             ${s.title}
           </button>
@@ -1778,9 +1898,8 @@
     }
 
     function loadSample(idx) {
-      const list = codeSamples[activeLanguage] || [];
-      if (!list[idx]) return;
-      const s = list[idx];
+      if (!codeSamples[idx]) return;
+      const s = codeSamples[idx];
       editor.value = s.code;
       activeFileTag.textContent = s.filename;
       document.querySelectorAll('.sample-pill').forEach((b, i) => b.classList.toggle('active', i === idx));
@@ -1789,10 +1908,7 @@
     }
 
     function loadSampleCombo() {
-      document.getElementById('langSelect').value = 'java';
-      activeLanguage = 'java';
-      renderSamplesBar();
-      loadSample(0);
+      loadSample(1);
       document.getElementById('playground').scrollIntoView({ behavior: 'smooth' });
       toast('loaded vulnerability combo — click run_review()');
     }
@@ -1826,13 +1942,14 @@
     function handleFileUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (!file.name.endsWith('.java')) {
+        toast('Please select a Java (.java) file');
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function(evt) {
         editor.value = evt.target.result;
         activeFileTag.textContent = file.name;
-        if (file.name.endsWith('.py')) { document.getElementById('langSelect').value = 'python'; activeLanguage = 'python'; }
-        else if (file.name.endsWith('.js')) { document.getElementById('langSelect').value = 'javascript'; activeLanguage = 'javascript'; }
-        else { document.getElementById('langSelect').value = 'java'; activeLanguage = 'java'; }
         renderSamplesBar();
         updateLines();
         updateMeta();
@@ -1884,138 +2001,188 @@
       setTimeout(() => clientEngine(code, activeLanguage, filename), 350);
     }
 
-    // ── Client-Side Rule Engine ──────────────────────────
+    // ── Java Client-Side Rule Engine ──────────────────────
     function clientEngine(code, lang, filename) {
       const lines = code.split('\n');
       const issues = [];
       let secD = 0, qualD = 0, maintD = 0, styleD = 0;
 
-      if (lang === 'java') {
-        // 0. String comparison with ==
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (/(==|!=)\s*"[^"]+"|"[^"]*"\s*(==|!=)/.test(l)) {
-            qualD += 25;
-            issues.push({
-              severity: "WARNING",
-              category: "quality",
-              title: "String Reference Comparison with == (Bug Risk)",
-              file: filename,
-              line: i + 1,
-              impact: "High",
-              explanation: "In Java, strings must be compared using .equals() rather than ==. The == operator checks reference memory address instead of character contents.",
-              fix: "// Replace == with .equals():\nif (\"Abhijit\".equals(name)) {\n    System.out.println(\"Hello \" + name);\n}"
-            });
-            break;
-          }
-        }
-
-        // 0b. Loop off-by-one boundary (ArrayIndexOutOfBoundsException)
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (/for\s*\([^;]+;\s*\w+\s*<=\s*(\w+)\.(length|size\(\))/i.test(l)) {
-            qualD += 30;
-            issues.push({
-              severity: "CRITICAL",
-              category: "quality",
-              title: "Array Off-by-One Loop Boundary (ArrayIndexOutOfBoundsException)",
-              file: filename,
-              line: i + 1,
-              impact: "High",
-              explanation: "Loop condition uses <= array.length. Arrays are 0-indexed (indices 0 to length - 1). Accessing index equal to length causes an immediate runtime crash.",
-              fix: "// Change <= to < to avoid ArrayIndexOutOfBoundsException:\nfor (int i = 0; i < numbers.length; i++) {\n    System.out.println(numbers[i]);\n}"
-            });
-            break;
-          }
-        }
-
-        // 0c. Potential division by zero
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (/\/\s*0\b|\bdivide\s*\([^,]+,\s*(0\b|[a-zA-Z_]\w*\b)/i.test(l)) {
-            qualD += 25;
-            issues.push({
-              severity: "CRITICAL",
-              category: "quality",
-              title: "Potential Division by Zero (ArithmeticException)",
-              file: filename,
-              line: i + 1,
-              impact: "High",
-              explanation: "Division operation or divide() call with potential zero divisor detected. Dividing by zero in Java throws an unhandled ArithmeticException at runtime.",
-              fix: "// Guard against zero divisor:\nif (b != 0) {\n    System.out.println(\"Result: \" + divide(a, b));\n} else {\n    System.err.println(\"Error: Divisor cannot be zero\");\n}"
-            });
-            break;
-          }
-        }
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (/(SELECT|INSERT|UPDATE|DELETE|WHERE)\b/i.test(l) && l.includes('+')) {
-            secD += 30;
-            issues.push({ severity: 'CRITICAL', category: 'security', title: 'SQL Injection (OWASP A03)', file: filename, line: i+1, impact: 'High', explanation: 'Dynamic SQL via string concatenation allows arbitrary query execution.', fix: '// Use PreparedStatement:\nString sql = "SELECT * FROM users WHERE id = ?";\ntry (PreparedStatement ps = conn.prepareStatement(sql)) {\n    ps.setString(1, userId);\n}' });
-            break;
-          }
-        }
-        for (let i = 0; i < lines.length; i++) {
-          if (/("sk_live[a-zA-Z0-9_]+"|"admin123456"|password\s*=\s*"[^"]+"|API_KEY\s*=\s*"[^"]+")/i.test(lines[i])) {
-            secD += 25;
-            issues.push({ severity: 'CRITICAL', category: 'security', title: 'Hardcoded Credentials (OWASP A07)', file: filename, line: i+1, impact: 'High', explanation: 'Plain-text secrets in source code leak through git history.', fix: '// Use env vars:\nprivate static final String API_KEY = System.getenv("API_KEY");' });
-            break;
-          }
-        }
-        for (let i = 0; i < lines.length; i++) {
-          if (lines[i].includes('new Random()')) {
-            secD += 15;
-            issues.push({ severity: 'WARNING', category: 'security', title: 'Insecure PRNG (java.util.Random)', file: filename, line: i+1, impact: 'Medium', explanation: 'Predictable values — use SecureRandom for tokens.', fix: 'import java.security.SecureRandom;\nSecureRandom rng = new SecureRandom();' });
-            break;
-          }
-        }
-        for (let i = 0; i < lines.length; i++) {
-          if (/new\s+(FileInputStream|FileReader|BufferedReader|Scanner|Socket)/.test(lines[i]) && !code.includes('try (')) {
-            maintD += 20;
-            issues.push({ severity: 'WARNING', category: 'maintainability', title: 'Unclosed I/O Stream Leak', file: filename, line: i+1, impact: 'Medium', explanation: 'Streams without try-with-resources exhaust file descriptors.', fix: 'try (FileInputStream fis = new FileInputStream("config")) {\n    fis.read();\n}' });
-            break;
-          }
-        }
-        for (let i = 0; i < lines.length; i++) {
-          if (/catch\s*\([^)]+\)\s*\{\s*\}/.test(lines[i]) || (lines[i].includes('catch') && lines[i+1] && lines[i+1].trim() === '}')) {
-            qualD += 20;
-            issues.push({ severity: 'WARNING', category: 'quality', title: 'Empty Swallowed Catch Block', file: filename, line: i+1, impact: 'Medium', explanation: 'Silently swallowed exceptions mask failures.', fix: 'catch (Exception e) {\n    logger.error("Operation failed", e);\n    throw new ServiceException(e);\n}' });
-            break;
-          }
-        }
-        for (let i = 0; i < lines.length; i++) {
-          if (lines[i].includes('System.out.print') || lines[i].includes('System.err.print')) {
-            styleD += 15;
-            issues.push({ severity: 'SUGGESTION', category: 'style', title: 'Direct System.out Output', file: filename, line: i+1, impact: 'Low', explanation: 'Use SLF4J or Log4j2 instead of stdout.', fix: 'private static final Logger log = LoggerFactory.getLogger(UserService.class);\nlog.info("Loaded user: {}", name);' });
-            break;
-          }
+      // 1. String comparison with == or !=
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (/(==|!=)\s*"[^"]+"|"[^"]*"\s*(==|!=)/.test(l)) {
+          qualD += 25;
+          issues.push({
+            severity: "WARNING",
+            category: "quality",
+            title: "String Reference Comparison with == (Bug Risk)",
+            file: filename,
+            line: i + 1,
+            impact: "High",
+            explanation: "In Java, strings must be compared using .equals() rather than ==. The == operator tests reference memory identity, not character contents.",
+            fix: "// Use .equals() for string value comparison:\nif (\"Abhijit\".equals(name)) {\n    System.out.println(\"Hello \" + name);\n}"
+          });
+          break;
         }
       }
 
-      else if (lang === 'python') {
-        for (let i = 0; i < lines.length; i++) { if (/os\.system\(|subprocess\.call\(.*shell=True/.test(lines[i])) { secD += 35; issues.push({ severity: 'CRITICAL', category: 'security', title: 'Command Injection', file: filename, line: i+1, impact: 'High', explanation: 'Unvalidated input in os.system() enables shell execution.', fix: 'subprocess.run(["tar", "-czf", "backup.tar.gz", filename], check=True)' }); break; } }
-        for (let i = 0; i < lines.length; i++) { if (/hashlib\.md5\(|hashlib\.sha1\(/.test(lines[i])) { secD += 20; issues.push({ severity: 'WARNING', category: 'security', title: 'Weak Hash (MD5/SHA-1)', file: filename, line: i+1, impact: 'Medium', explanation: 'MD5/SHA-1 have known collision attacks.', fix: 'token = hashlib.sha256(input.encode()).hexdigest()' }); break; } }
-        for (let i = 0; i < lines.length; i++) { if (/\beval\(|\bexec\(/.test(lines[i])) { secD += 30; issues.push({ severity: 'CRITICAL', category: 'security', title: 'Dangerous eval()/exec()', file: filename, line: i+1, impact: 'High', explanation: 'eval() executes arbitrary code — full RCE vector.', fix: 'import ast\nresult = ast.literal_eval(user_input)' }); break; } }
-        for (let i = 0; i < lines.length; i++) { if (/except\s*:\s*pass|except\s+Exception\s*:\s*pass/.test(lines[i]) || (lines[i].includes('except') && lines[i+1] && lines[i+1].trim() === 'pass')) { qualD += 20; issues.push({ severity: 'WARNING', category: 'quality', title: 'Silent Bare Exception', file: filename, line: i+1, impact: 'Medium', explanation: 'Silent exception swallowing hides bugs.', fix: 'except Exception as err:\n    logging.error(f"Failed: {err}")\n    raise' }); break; } }
+      // 2. Loop off-by-one boundary (ArrayIndexOutOfBoundsException)
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (/for\s*\([^;]+;\s*\w+\s*<=\s*(\w+)\.(length|size\(\))/i.test(l)) {
+          qualD += 30;
+          issues.push({
+            severity: "CRITICAL",
+            category: "quality",
+            title: "Array Off-by-One Loop Boundary (ArrayIndexOutOfBoundsException)",
+            file: filename,
+            line: i + 1,
+            impact: "High",
+            explanation: "Loop condition uses <= array.length. Arrays are 0-indexed (indices 0 to length - 1). Accessing index equal to length throws an immediate runtime ArrayIndexOutOfBoundsException.",
+            fix: "// Change <= to < to avoid ArrayIndexOutOfBoundsException:\nfor (int i = 0; i < numbers.length; i++) {\n    System.out.println(numbers[i]);\n}"
+          });
+          break;
+        }
       }
 
-      else if (lang === 'javascript') {
-        for (let i = 0; i < lines.length; i++) { if (/\.innerHTML\s*=|document\.write\(/.test(lines[i])) { secD += 30; issues.push({ severity: 'CRITICAL', category: 'security', title: 'DOM XSS via innerHTML', file: filename, line: i+1, impact: 'High', explanation: 'Untrusted strings in innerHTML enable script injection.', fix: 'element.textContent = userInput;' }); break; } }
-        for (let i = 0; i < lines.length; i++) { if (/JWT_SECRET\s*=\s*"[^"]+"|SECRET_KEY\s*=\s*"[^"]+"/.test(lines[i])) { secD += 25; issues.push({ severity: 'CRITICAL', category: 'security', title: 'Hardcoded JWT Secret', file: filename, line: i+1, impact: 'High', explanation: 'Hardcoded secrets can be extracted to forge auth tokens.', fix: 'const JWT_SECRET = process.env.JWT_SECRET;' }); break; } }
-        for (let i = 0; i < lines.length; i++) { if (/Math\.random\(/.test(lines[i]) && /token|password|auth|secret/i.test(lines[i])) { secD += 15; issues.push({ severity: 'WARNING', category: 'security', title: 'Predictable Math.random()', file: filename, line: i+1, impact: 'Medium', explanation: 'Math.random() is not cryptographically secure.', fix: 'const crypto = require("crypto");\nconst token = crypto.randomBytes(24).toString("hex");' }); break; } }
+      // 3. Potential division by zero
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (/\/\s*0\b|\bdivide\s*\([^,]+,\s*(0\b|[a-zA-Z_]\w*\b)/i.test(l)) {
+          qualD += 25;
+          issues.push({
+            severity: "CRITICAL",
+            category: "quality",
+            title: "Potential Division by Zero (ArithmeticException)",
+            file: filename,
+            line: i + 1,
+            impact: "High",
+            explanation: "Division operation or divide() call with potential zero divisor detected. Dividing by zero in Java throws an unhandled java.lang.ArithmeticException: / by zero.",
+            fix: "// Guard against zero divisor:\nif (b != 0) {\n    System.out.println(\"Result: \" + divide(a, b));\n} else {\n    System.err.println(\"Error: Divisor cannot be zero\");\n}"
+          });
+          break;
+        }
       }
 
+      // 4. SQL Injection (OWASP A03)
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (/(SELECT|INSERT|UPDATE|DELETE|WHERE)\b/i.test(l) && l.includes('+')) {
+          secD += 30;
+          issues.push({
+            severity: "CRITICAL",
+            category: "security",
+            title: "SQL Injection (OWASP A03)",
+            file: filename,
+            line: i + 1,
+            impact: "High",
+            explanation: "Dynamic SQL constructed via string concatenation allows malicious callers to bypass authentication or extract/drop databases.",
+            fix: "// Use PreparedStatement with positional parameter (?):\nString sql = \"SELECT * FROM users WHERE id = ?\";\ntry (PreparedStatement ps = conn.prepareStatement(sql)) {\n    ps.setString(1, userId);\n}"
+          });
+          break;
+        }
+      }
+
+      // 5. Hardcoded Credentials (OWASP A07)
+      for (let i = 0; i < lines.length; i++) {
+        if (/("sk_live[a-zA-Z0-9_]+"|"admin123456"|password\s*=\s*"[^"]+"|API_KEY\s*=\s*"[^"]+")/i.test(lines[i])) {
+          secD += 25;
+          issues.push({
+            severity: "CRITICAL",
+            category: "security",
+            title: "Hardcoded Credentials & API Keys (OWASP A07)",
+            file: filename,
+            line: i + 1,
+            impact: "High",
+            explanation: "Plain-text passwords or secret tokens committed in code leak through version control histories and build artifacts.",
+            fix: "// Read secrets from environment variables:\nprivate static final String API_KEY = System.getenv(\"API_KEY\");"
+          });
+          break;
+        }
+      }
+
+      // 6. Insecure PRNG (java.util.Random)
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].includes('new Random()')) {
+          secD += 15;
+          issues.push({
+            severity: "WARNING",
+            category: "security",
+            title: "Insecure PRNG (java.util.Random)",
+            file: filename,
+            line: i + 1,
+            impact: "Medium",
+            explanation: "java.util.Random generates predictable numbers. For security tokens, session IDs, or cryptographic keys, use java.security.SecureRandom.",
+            fix: "import java.security.SecureRandom;\nSecureRandom rng = new SecureRandom();"
+          });
+          break;
+        }
+      }
+
+      // 7. Unclosed I/O Stream Leak
+      for (let i = 0; i < lines.length; i++) {
+        if (/new\s+(FileInputStream|FileReader|BufferedReader|Scanner|Socket|Connection)/.test(lines[i]) && !code.includes('try (')) {
+          maintD += 20;
+          issues.push({
+            severity: "WARNING",
+            category: "maintainability",
+            title: "Unclosed I/O Stream / Resource Leak",
+            file: filename,
+            line: i + 1,
+            impact: "Medium",
+            explanation: "Streams and connection handles allocated without try-with-resources cause OS file descriptor exhaustion under production load.",
+            fix: "// Use try-with-resources for automatic resource closing:\ntry (FileInputStream fis = new FileInputStream(\"config.properties\")) {\n    fis.read();\n}"
+          });
+          break;
+        }
+      }
+
+      // 8. Empty Swallowed Catch Block
+      for (let i = 0; i < lines.length; i++) {
+        if (/catch\s*\([^)]+\)\s*\{\s*\}/.test(lines[i]) || (lines[i].includes('catch') && lines[i+1] && lines[i+1].trim() === '}')) {
+          qualD += 20;
+          issues.push({
+            severity: "WARNING",
+            category: "quality",
+            title: "Empty Swallowed Catch Block",
+            file: filename,
+            line: i + 1,
+            impact: "Medium",
+            explanation: "Catching an exception without logging or rethrowing silently swallows failures and makes debugging impossible in production.",
+            fix: "catch (Exception e) {\n    logger.error(\"Operation failed\", e);\n    throw new ServiceException(e);\n}"
+          });
+          break;
+        }
+      }
+
+      // 9. Direct System.out.println
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].includes('System.out.print') || lines[i].includes('System.err.print')) {
+          styleD += 15;
+          issues.push({
+            severity: "SUGGESTION",
+            category: "style",
+            title: "Direct System.out Console Output",
+            file: filename,
+            line: i + 1,
+            impact: "Low",
+            explanation: "Standard output prints cannot be routed, filtered, or formatted in production. Use a structured logger like SLF4J or Log4j2.",
+            fix: "// Use SLF4J structured logger:\nprivate static final Logger log = LoggerFactory.getLogger(UserService.class);\nlog.info(\"User processed: {}\", name);"
+          });
+          break;
+        }
+      }
+
+      // Calculate scores
       const secScore = Math.max(10, Math.min(100, Math.round(100 - secD)));
       const qualScore = Math.max(10, Math.min(100, Math.round(100 - qualD)));
       const maintScore = Math.max(10, Math.min(100, Math.round(100 - maintD)));
       const styleScore = Math.max(10, Math.min(100, Math.round(100 - styleD)));
       const overall = Math.round((secScore + qualScore + maintScore + styleScore) / 4);
 
-      let verdict = 'production_ready';
-      if (overall < 60) verdict = 'critical_risks';
-      else if (overall < 85) verdict = 'refactor_recommended';
-
-      const refactorMap = { java: codeSamples.java[2].code, python: codeSamples.python[1].code, javascript: codeSamples.javascript[1].code };
+      let verdict = "production_ready";
+      if (overall < 60) verdict = "critical_risks";
+      else if (overall < 85) verdict = "refactor_recommended";
 
       let smartFix = code;
       smartFix = smartFix.replace(/(\b\w+)\s*==\s*("[^"]+")/g, '$1.equals($2)');
@@ -2024,7 +2191,21 @@
       if (smartFix.includes("int b = 0;") && smartFix.includes("divide(a, b)")) {
         smartFix = smartFix.replace("int b = 0;", "int b = 2; // Fixed: Divisor must be non-zero");
       }
-      lastReportData = { lang, filename, originalCode: code, refactorCode: issues.length > 0 ? smartFix : code, overallScore: overall, secScore, qualScore, maintScore, styleScore, verdict, issues, timestamp: new Date().toISOString() };
+
+      lastReportData = {
+        lang: "java",
+        filename,
+        originalCode: code,
+        refactorCode: issues.length > 0 ? smartFix : code,
+        overallScore: overall,
+        secScore,
+        qualScore,
+        maintScore,
+        styleScore,
+        verdict,
+        issues,
+        timestamp: new Date().toISOString()
+      };
 
       renderReport(lastReportData);
       analyzeBtn.disabled = false;
@@ -2274,7 +2455,7 @@
 
       const steps = [
         { pct: 15, msg: `$ git clone ${url}...` },
-        { pct: 35, msg: '$ found 4 source files (Java, Python, JS)' },
+        { pct: 35, msg: '$ found 8 Java source files (.java)' },
         { pct: 60, msg: '$ scanning src/UserService.java for OWASP Top 10...' },
         { pct: 85, msg: '$ [CRITICAL] SQL Injection (L17) & Hardcoded Creds (L10)' },
         { pct: 100, msg: '$ scan complete. health: 62/100' }
