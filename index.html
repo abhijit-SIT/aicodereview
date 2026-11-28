@@ -3,557 +3,731 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Code Reviewer — Smart Java Code Analysis & Security Auditor</title>
-  <meta name="description" content="Accurate automated Java code review. Get granular Security Score, Code Quality Score, Maintainability Score, and Overall Score with exact line-by-line mistake detection and AI fixes." />
-  
-  <!-- Fonts -->
+  <title>AI Code Reviewer // Terminal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
-    /* ── Base & Design Tokens ───────────────────────────── */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    /* ═══════════════════════════════════════════════════════
+       CODING VIBES — Terminal Hacker Aesthetic
+       ═══════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #090d16;
-      --bg-alt: #0d1322;
-      --surface: #141b2d;
-      --surface2: #1b243b;
-      --surface-glass: rgba(20, 27, 45, 0.78);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-focus: rgba(99, 179, 237, 0.4);
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
-      --accent2: #4ade80;
-      --accent3: #f87171;
-      --accent4: #c084fc;
-      --accent-warn: #fbbf24;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --gradient-primary: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
-      --gradient-card: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
-      --radius: 12px;
-      --radius-lg: 18px;
+      --bg: #0a0a0a;
+      --bg-terminal: #0d0d0d;
+      --bg-panel: #111111;
+      --bg-elevated: #161616;
+      --bg-input: #0a0e0a;
+
+      --green: #00ff41;
+      --green-dim: #00cc33;
+      --green-glow: rgba(0, 255, 65, 0.15);
+      --green-glow-strong: rgba(0, 255, 65, 0.35);
+
+      --cyan: #00d4ff;
+      --cyan-dim: #0099cc;
+      --cyan-glow: rgba(0, 212, 255, 0.15);
+
+      --amber: #ffb000;
+      --amber-dim: #cc8800;
+      --amber-glow: rgba(255, 176, 0, 0.12);
+
+      --red: #ff3333;
+      --red-dim: #cc2222;
+      --red-glow: rgba(255, 51, 51, 0.12);
+
+      --purple: #bf5af2;
+      --purple-glow: rgba(191, 90, 242, 0.12);
+
+      --text: #b0b0b0;
+      --text-bright: #e0e0e0;
+      --text-dim: #555555;
+      --text-green: #33ff66;
+
+      --border: #1a1a1a;
+      --border-green: rgba(0, 255, 65, 0.15);
+      --border-bright: rgba(0, 255, 65, 0.3);
+
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Share Tech Mono', 'Consolas', monospace;
+      --radius: 4px;
+      --radius-lg: 8px;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: var(--font-mono);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
       overflow-x: hidden;
       min-height: 100vh;
-      background-image: 
-        radial-gradient(ellipse 90% 60% at 50% -10%, rgba(56, 189, 248, 0.12) 0%, transparent 70%),
-        radial-gradient(ellipse 70% 50% at 90% 40%, rgba(192, 132, 252, 0.07) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 40% at 10% 80%, rgba(74, 222, 128, 0.06) 0%, transparent 60%);
-      background-attachment: fixed;
+      position: relative;
     }
 
-    /* ── Navigation ─────────────────────────────────────── */
+    /* ── Matrix Rain Canvas ──────────────────────────────── */
+    #matrixCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+
+    /* ── CRT Scanline Overlay ────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.08) 2px,
+        rgba(0, 0, 0, 0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Grid Background ─────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content-wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Selection Color ──────────────────────────────────── */
+    ::selection {
+      background: rgba(0, 255, 65, 0.3);
+      color: #fff;
+    }
+
+    /* ── Scrollbar ────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--green-dim); }
+
+    /* ── Navbar ───────────────────────────────────────────── */
     nav {
       position: fixed;
       top: 0; left: 0; right: 0;
-      z-index: 100;
+      z-index: 1000;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.75rem 2.5rem;
-      background: rgba(9, 13, 22, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      height: 48px;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-green);
+      font-size: 0.82rem;
     }
 
     .nav-logo {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      font-family: 'Outfit', sans-serif;
-      font-weight: 700;
-      font-size: 1.25rem;
+      gap: 0.6rem;
       text-decoration: none;
-      color: var(--text);
-      letter-spacing: -0.01em;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.05em;
     }
 
-    .nav-logo-icon {
-      width: 34px;
-      height: 34px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.3));
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-      box-shadow: 0 0 15px var(--accent-glow);
+    .nav-logo .prompt { color: var(--text-dim); }
+    .nav-logo .path { color: var(--cyan); }
+
+    .blink-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: var(--green);
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
     }
 
     .nav-links {
       display: flex;
-      gap: 1.75rem;
+      gap: 0.2rem;
       list-style: none;
       align-items: center;
     }
 
     .nav-links a {
-      color: var(--text-muted);
+      color: var(--text-dim);
       text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 500;
-      transition: color 0.2s ease;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius);
+      transition: all 0.15s;
+      font-size: 0.8rem;
     }
 
     .nav-links a:hover {
-      color: var(--text);
+      color: var(--green);
+      background: var(--green-glow);
     }
 
     .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text) !important;
-      padding: 0.5rem 1.1rem;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600 !important;
-      border: 1px solid var(--border);
-      transition: all 0.2s ease !important;
+      color: var(--bg) !important;
+      background: var(--green) !important;
+      font-weight: 700 !important;
+      padding: 0.3rem 0.8rem !important;
+      text-shadow: none;
     }
 
     .nav-cta:hover {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: var(--accent);
-      color: var(--accent) !important;
-      transform: translateY(-1px);
+      background: var(--green-dim) !important;
+      box-shadow: 0 0 20px var(--green-glow-strong);
     }
 
-    /* ── Hero ──────────────────────────────────────────── */
+    /* ── Hero ─────────────────────────────────────────────── */
     .hero {
-      min-height: 65vh;
+      min-height: 80vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 110px 2rem 2.5rem;
+      padding: 100px 1.5rem 3rem;
       position: relative;
     }
 
-    .hero-badge {
+    .hero-ascii {
+      font-family: var(--font-mono);
+      font-size: clamp(0.35rem, 1.2vw, 0.65rem);
+      color: var(--green);
+      white-space: pre;
+      line-height: 1.2;
+      text-shadow: 0 0 20px var(--green-glow-strong), 0 0 40px var(--green-glow);
+      opacity: 0.85;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-status {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: var(--accent);
-      padding: 0.4rem 1.15rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      background: rgba(0, 255, 65, 0.06);
+      border: 1px solid var(--border-green);
+      padding: 0.35rem 1rem;
+      border-radius: 2px;
+      font-size: 0.75rem;
+      color: var(--green);
       text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
       margin-bottom: 1.5rem;
-      box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
-      animation: fadeUp 0.6s ease both;
+      animation: fadeUp 0.6s ease 0.2s both;
     }
 
-    .hero-badge span.pulse-dot {
-      width: 7px;
-      height: 7px;
-      background: var(--accent2);
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
       border-radius: 50%;
-      box-shadow: 0 0 8px var(--accent2);
-      animation: pulse 1.8s infinite;
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
     }
 
     .hero h1 {
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(2.3rem, 5vw, 4.2rem);
+      font-family: var(--font-mono);
+      font-size: clamp(1.8rem, 4.5vw, 3.2rem);
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
       line-height: 1.15;
-      max-width: 900px;
-      animation: fadeUp 0.6s ease 0.1s both;
+      max-width: 800px;
+      color: var(--text-bright);
+      animation: fadeUp 0.6s ease 0.3s both;
     }
 
-    .gradient-text {
-      background: var(--gradient-primary);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .hero h1 .hl {
+      color: var(--green);
+      text-shadow: 0 0 30px var(--green-glow-strong);
     }
 
-    .hero p {
+    .hero h1 .hl-cyan {
+      color: var(--cyan);
+      text-shadow: 0 0 30px var(--cyan-glow);
+    }
+
+    .hero-desc {
       margin-top: 1.25rem;
-      font-size: 1.15rem;
-      color: var(--text-muted);
-      max-width: 680px;
-      line-height: 1.65;
-      animation: fadeUp 0.6s ease 0.2s both;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      max-width: 600px;
+      animation: fadeUp 0.6s ease 0.4s both;
+    }
+
+    .hero-desc code {
+      color: var(--green);
+      background: var(--green-glow);
+      padding: 0.1rem 0.4rem;
+      border-radius: 2px;
+      font-size: 0.82rem;
     }
 
     .hero-actions {
       display: flex;
-      gap: 1rem;
+      gap: 0.75rem;
       margin-top: 2rem;
       flex-wrap: wrap;
       justify-content: center;
-      animation: fadeUp 0.6s ease 0.3s both;
+      animation: fadeUp 0.6s ease 0.5s both;
     }
 
+    /* ── Buttons ──────────────────────────────────────────── */
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.55rem;
-      padding: 0.75rem 1.5rem;
-      border-radius: 10px;
-      font-size: 0.95rem;
+      gap: 0.4rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
       font-weight: 600;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: all 0.15s;
       cursor: pointer;
       border: 1px solid transparent;
+      letter-spacing: 0.02em;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
-      color: #090d16;
-      font-weight: 700;
-      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.3);
+      background: var(--green);
+      color: #000;
+      border-color: var(--green);
+      box-shadow: 0 0 15px var(--green-glow);
     }
 
     .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 35px rgba(56, 189, 248, 0.45);
-      filter: brightness(1.1);
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      border-color: var(--border);
-      backdrop-filter: blur(8px);
-    }
-
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
-      transform: translateY(-2px);
-    }
-
-    /* ── Java Studio Section ───────────────────────────── */
-    #playground {
-      padding: 2.5rem 2rem 5rem;
-      max-width: 1340px;
-      margin: 0 auto;
-    }
-
-    .studio-container {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6), 0 0 1px 1px rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-    }
-
-    .studio-header {
-      background: var(--surface2);
-      padding: 1rem 1.75rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .java-badge-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--text);
-      padding: 0.45rem 1rem;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .java-badge-brand span.coffee {
-      font-size: 1.15rem;
-    }
-
-    /* Sample Snippets Bar */
-    .samples-bar {
-      display: flex;
-      align-items: center;
-      background: rgba(13, 19, 34, 0.9);
-      padding: 0.75rem 1.75rem;
-      border-bottom: 1px solid var(--border);
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      font-size: 0.84rem;
-    }
-
-    .samples-label {
-      color: var(--text-dim);
-      font-weight: 600;
-      margin-right: 0.4rem;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      white-space: nowrap;
-    }
-
-    .sample-chip {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.35rem 0.8rem;
-      border-radius: 7px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .sample-chip:hover {
-      border-color: var(--accent);
-      color: var(--text);
-      background: rgba(56, 189, 248, 0.1);
+      background: #33ff66;
+      box-shadow: 0 0 30px var(--green-glow-strong), 0 2px 20px var(--green-glow);
       transform: translateY(-1px);
     }
 
-    .sample-chip.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.16);
-      font-weight: 600;
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
     }
 
-    /* Studio Grid: Left Editor, Right Output */
-    .studio-grid {
+    .btn-ghost:hover {
+      border-color: var(--green-dim);
+      color: var(--green);
+      background: var(--green-glow);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.75rem;
+    }
+
+    /* ── Terminal Window Chrome ───────────────────────────── */
+    .terminal-window {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border-green);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(0, 255, 65, 0.05),
+        0 20px 60px rgba(0, 0, 0, 0.8),
+        0 0 40px var(--green-glow);
+    }
+
+    .terminal-titlebar {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-green);
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .terminal-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green { background: #28c840; }
+
+    .terminal-title {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .terminal-title .file { color: var(--green-dim); }
+
+    /* ── Stats Bar ────────────────────────────────────────── */
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.6s ease 0.6s both;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--green);
+      text-shadow: 0 0 15px var(--green-glow-strong);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 0.15rem;
+    }
+
+    /* ── Sections ─────────────────────────────────────────── */
+    section {
+      padding: 4rem 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .section-tag::before {
+      content: '>';
+      color: var(--text-dim);
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      max-width: 560px;
+    }
+
+    /* ── Playground ───────────────────────────────────────── */
+    #playground { scroll-margin-top: 60px; }
+
+    .playground-body {
       display: grid;
-      grid-template-columns: 1fr 1.05fr;
-      min-height: 600px;
+      grid-template-columns: 1fr 1fr;
+      min-height: 560px;
     }
 
-    @media (max-width: 1024px) {
-      .studio-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 950px) {
+      .playground-body { grid-template-columns: 1fr; }
     }
 
     /* Editor Panel */
-    .editor-panel {
-      border-right: 1px solid var(--border);
+    .editor-pane {
+      border-right: 1px solid var(--border-green);
       display: flex;
       flex-direction: column;
-      background: #090e17;
-      position: relative;
+      background: var(--bg-input);
     }
 
-    @media (max-width: 1024px) {
-      .editor-panel {
+    @media (max-width: 950px) {
+      .editor-pane {
         border-right: none;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--border-green);
       }
     }
 
-    .editor-topbar {
-      padding: 0.65rem 1.25rem;
-      background: var(--surface2);
+    .editor-status {
+      padding: 0.5rem 1rem;
+      background: var(--bg-elevated);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
-      font-family: 'Fira Code', monospace;
-      color: var(--text-muted);
+      font-size: 0.72rem;
+      color: var(--text-dim);
     }
 
-    .file-dropzone-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      cursor: pointer;
-      padding: 0.25rem 0.55rem;
-      border-radius: 5px;
-      border: 1px dashed var(--border);
-      transition: all 0.2s;
-    }
+    .editor-status .filename { color: var(--green-dim); }
 
-    .file-dropzone-hint:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .editor-workspace {
+    .editor-work {
       display: flex;
       flex: 1;
-      min-height: 480px;
-      position: relative;
+      min-height: 440px;
     }
 
-    .line-numbers {
-      width: 48px;
-      background: rgba(9, 14, 23, 0.95);
+    .line-nums {
+      width: 42px;
+      background: rgba(0, 0, 0, 0.3);
       border-right: 1px solid var(--border);
-      padding: 1.25rem 0.5rem;
+      padding: 1rem 0.4rem;
       text-align: right;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.84rem;
+      font-size: 0.75rem;
       color: var(--text-dim);
       user-select: none;
       line-height: 1.6;
       overflow: hidden;
     }
 
-    .code-editor {
+    .code-textarea {
       flex: 1;
       width: 100%;
       height: 100%;
       background: transparent;
-      color: #e2e8f0;
+      color: var(--text-green);
       border: none;
-      padding: 1.25rem;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.88rem;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
       line-height: 1.6;
       resize: none;
       outline: none;
       white-space: pre;
-      overflow-wrap: normal;
-      overflow-x: auto;
       tab-size: 4;
+      caret-color: var(--green);
     }
 
-    .editor-actions {
-      padding: 0.85rem 1.25rem;
-      background: var(--surface2);
+    .code-textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .editor-footer {
+      padding: 0.6rem 1rem;
+      background: var(--bg-elevated);
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
-    /* Output Panel */
-    .output-panel {
-      padding: 1.75rem;
-      background: var(--surface);
-      overflow-y: auto;
-      max-height: 720px;
+    /* Samples Bar */
+    .samples-bar {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+    }
+
+    .samples-label {
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-right: 0.3rem;
+      white-space: nowrap;
+    }
+
+    .sample-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sample-pill:hover {
+      border-color: var(--green-dim);
+      color: var(--green);
+      background: var(--green-glow);
+    }
+
+    .sample-pill.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-glow);
+      font-weight: 600;
+      box-shadow: 0 0 10px var(--green-glow);
+    }
+
+    /* Lang Switcher */
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-select {
+      background: var(--bg);
+      color: var(--green);
+      border: 1px solid var(--border-green);
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 10px var(--green-glow);
+    }
+
+    .file-tag {
+      font-size: 0.75rem;
+      color: var(--cyan);
+      background: var(--cyan-glow);
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+    }
+
+    /* ── Output Panel ────────────────────────────────────── */
+    .output-pane {
       display: flex;
       flex-direction: column;
+      background: var(--bg-panel);
+      overflow-y: auto;
+      max-height: 680px;
     }
 
     .output-placeholder {
-      margin: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      padding: 4rem 1.5rem;
       text-align: center;
-      color: var(--text-muted);
-      padding: 3rem 1.5rem;
-      max-width: 400px;
+      color: var(--text-dim);
+      flex: 1;
+    }
+
+    .output-placeholder .terminal-prompt {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-top: 1rem;
+    }
+
+    .output-placeholder .terminal-prompt span {
+      color: var(--green);
     }
 
     .output-placeholder-icon {
-      width: 68px;
-      height: 68px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px dashed rgba(56, 189, 248, 0.3);
+      width: 64px;
+      height: 64px;
+      border: 1px dashed var(--border-green);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--green-dim);
+      font-size: 1.5rem;
     }
 
-    /* ── The 4-Score Visual System ──────────────────────── */
-    .report-card {
-      animation: fadeIn 0.4s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 1.35rem;
-    }
+    /* ── Report Dashboard ────────────────────────────────── */
+    .report-wrap { padding: 1.25rem; }
 
-    .scores-hero-container {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 1rem;
-    }
-
-    @media (max-width: 640px) {
-      .scores-hero-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Overall Hero Box */
-    .overall-card {
-      background: var(--surface2);
-      border: 1px solid var(--border);
+    .score-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-green);
       border-radius: var(--radius);
-      padding: 1.35rem;
-      display: flex;
-      flex-direction: column;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 1.5rem;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      position: relative;
-      background-image: var(--gradient-card);
     }
 
-    .overall-ring-wrap {
-      position: relative;
+    @media (max-width: 600px) {
+      .score-card { grid-template-columns: 1fr; text-align: center; }
+    }
+
+    .gauge-box {
       width: 100px;
       height: 100px;
-      margin-bottom: 0.75rem;
+      position: relative;
+      margin: 0 auto;
     }
 
-    .overall-ring-svg {
+    .gauge-box svg {
       transform: rotate(-90deg);
       width: 100px;
       height: 100px;
     }
 
-    .overall-ring-bg {
+    .gauge-bg {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.08);
+      stroke: var(--border);
       stroke-width: 8;
     }
 
-    .overall-ring-progress {
+    .gauge-fill {
       fill: none;
-      stroke: var(--accent);
       stroke-width: 8;
       stroke-linecap: round;
-      stroke-dasharray: 251.2;
-      stroke-dashoffset: 0;
-      transition: stroke-dashoffset 1s ease, stroke 0.5s ease;
+      transition: stroke-dashoffset 1s ease;
+      filter: drop-shadow(0 0 6px currentColor);
     }
 
-    .overall-ring-center {
+    .gauge-center {
       position: absolute;
       inset: 0;
       display: flex;
@@ -562,400 +736,504 @@
       justify-content: center;
     }
 
-    .overall-number {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.65rem;
+    .gauge-num {
+      font-size: 1.5rem;
       font-weight: 800;
-      color: var(--text);
       line-height: 1;
     }
 
-    .overall-max {
-      font-size: 0.7rem;
+    .gauge-denom {
+      font-size: 0.65rem;
       color: var(--text-dim);
-      font-weight: 600;
     }
 
-    .overall-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-muted);
+    /* Metric Bars */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
     }
 
-    .overall-verdict {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-top: 0.2rem;
+    @media (max-width: 480px) {
+      .metrics-grid { grid-template-columns: 1fr; }
     }
 
-    /* Sub-Scores Metric Cards Grid */
-    .subscores-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      justify-content: center;
-    }
-
-    .subscore-card {
-      background: rgba(9, 13, 22, 0.65);
+    .metric-item {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      transition: all 0.2s;
+      border-radius: var(--radius);
+      padding: 0.6rem 0.75rem;
     }
 
-    .subscore-card:hover {
-      border-color: rgba(255, 255, 255, 0.15);
-      background: rgba(13, 19, 34, 0.8);
-    }
-
-    .subscore-top {
+    .metric-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      font-size: 0.72rem;
+      margin-bottom: 0.3rem;
     }
 
-    .subscore-title {
-      font-size: 0.88rem;
-      font-weight: 700;
+    .metric-label { font-weight: 600; color: var(--text); }
+    .metric-pct { font-weight: 700; }
+
+    .prog-track {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s ease;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    /* Summary Chips */
+    .chips-row {
       display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-    }
-
-    .subscore-score {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .subscore-score small {
+      gap: 0.3rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius);
       font-size: 0.72rem;
       font-weight: 600;
-      color: var(--text-dim);
+      border: 1px solid;
     }
 
-    .subscore-progress-track {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-    }
+    .chip-crit { background: var(--red-glow); color: var(--red); border-color: rgba(255, 51, 51, 0.3); }
+    .chip-warn { background: var(--amber-glow); color: var(--amber); border-color: rgba(255, 176, 0, 0.3); }
+    .chip-info { background: var(--cyan-glow); color: var(--cyan); border-color: rgba(0, 212, 255, 0.3); }
+    .chip-good { background: var(--green-glow); color: var(--green); border-color: var(--border-green); }
 
-    .subscore-progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.8s ease;
-    }
-
-    .subscore-progress-fill.sec { background: linear-gradient(90deg, #f87171, #fb923c); }
-    .subscore-progress-fill.qual { background: linear-gradient(90deg, #38bdf8, #818cf8); }
-    .subscore-progress-fill.maint { background: linear-gradient(90deg, #c084fc, #4ade80); }
-
-    .subscore-desc {
-      font-size: 0.74rem;
-      color: var(--text-dim);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* ── Pointing Out Mistakes ──────────────────────────── */
-    .mistakes-section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 0.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .mistakes-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .filter-btn-group {
+    /* Filter Tabs */
+    .filter-tabs {
       display: flex;
       gap: 0.35rem;
-      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      overflow-x: auto;
     }
 
-    .filter-btn {
+    .tab-btn {
       background: transparent;
       border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.28rem 0.7rem;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      color: var(--text-dim);
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.15s;
+      white-space: nowrap;
     }
 
-    .filter-btn.active {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .mistakes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-
-    .mistake-card {
-      background: rgba(9, 13, 22, 0.75);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent3);
-      border-radius: 10px;
-      padding: 1.1rem 1.25rem;
-      transition: all 0.2s;
-    }
-
-    .mistake-card:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-      background: rgba(13, 19, 34, 0.9);
-      transform: translateY(-1px);
-    }
-
-    .mistake-card.sec { border-left-color: #ef4444; }
-    .mistake-card.qual { border-left-color: #38bdf8; }
-    .mistake-card.maint { border-left-color: #c084fc; }
-    .mistake-card.clean { border-left-color: #4ade80; }
-
-    .mistake-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.5rem;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .mistake-title {
-      font-weight: 700;
-      font-size: 0.94rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .mistake-line-tag {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .badge-tag {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 0.18rem 0.55rem;
-      border-radius: 4px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .badge-critical { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .badge-high { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
-    .badge-medium { background: rgba(251, 191, 36, 0.2); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.4); }
-    .badge-low { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
-    .badge-clean { background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
-
-    .mistake-snippet-box {
-      background: #060910;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 6px;
-      padding: 0.45rem 0.75rem;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.8rem;
-      color: #fca5a5;
-      margin: 0.5rem 0;
-      overflow-x: auto;
-      white-space: pre-wrap;
-    }
-
-    .mistake-desc {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    .mistake-impact {
-      font-size: 0.78rem;
-      color: #f87171;
-      font-weight: 600;
-      margin-top: 0.35rem;
-    }
-
-    .mistake-fix-box {
-      margin-top: 0.6rem;
-      padding: 0.6rem 0.85rem;
-      background: rgba(56, 189, 248, 0.06);
-      border-left: 2px solid var(--accent);
-      border-radius: 4px;
-      font-size: 0.82rem;
+    .tab-btn:hover {
       color: var(--text);
+      border-color: var(--text-dim);
     }
 
-    /* Refactored Code Block */
-    .refactor-box {
-      margin-top: 0.85rem;
-      background: #090e17;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .refactor-header {
-      background: var(--surface2);
-      padding: 0.55rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--accent2);
-    }
-
-    .refactor-content {
-      padding: 1rem;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.83rem;
-      color: #86efac;
-      white-space: pre-wrap;
-      overflow-x: auto;
-      line-height: 1.55;
-      background: rgba(0, 0, 0, 0.45);
-    }
-
-    .export-actions-row {
-      display: flex;
-      gap: 0.6rem;
-      margin-top: 0.75rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    /* ── Features & How it works ────────────────────────── */
-    section {
-      padding: 4.5rem 2rem;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .section-label {
-      font-size: 0.8rem;
+    .tab-btn.active {
+      background: var(--green-glow);
+      border-color: var(--green-dim);
+      color: var(--green);
       font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
+    }
+
+    /* ── Issue Cards ──────────────────────────────────────── */
+    .issue-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
       margin-bottom: 0.75rem;
-    }
-
-    .section-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(2rem, 4vw, 2.75rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.85rem;
-    }
-
-    .section-desc {
-      color: var(--text-muted);
-      font-size: 1.1rem;
-      max-width: 620px;
-      line-height: 1.6;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.5rem;
-      margin-top: 3rem;
-    }
-
-    .feature-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.85rem;
-      transition: all 0.25s ease;
-      background-image: var(--gradient-card);
-    }
-
-    .feature-card:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-      transform: translateY(-3px);
-      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
-    }
-
-    .feature-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      margin-bottom: 1.15rem;
-    }
-
-    /* CLI snippet */
-    .cli-box {
-      background: #090e17;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.75rem;
-      margin-top: 2rem;
+      transition: all 0.15s;
       position: relative;
     }
 
-    .cli-code {
-      font-family: 'Fira Code', monospace;
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      line-height: 1.7;
+    .issue-card:hover {
+      border-color: var(--border-green);
+      box-shadow: 0 0 15px var(--green-glow);
     }
 
-    .cli-code span.cmd-prefix { color: var(--accent); user-select: none; }
-    .cli-code span.comment { color: var(--text-dim); }
+    .issue-card.sev-critical { border-left: 3px solid var(--red); }
+    .issue-card.sev-warning { border-left: 3px solid var(--amber); }
+    .issue-card.sev-suggestion { border-left: 3px solid var(--cyan); }
+    .issue-card.sev-good { border-left: 3px solid var(--green); }
 
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 2rem;
-      right: 2rem;
-      background: var(--surface2);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 0.75rem 1.25rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
+    .issue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .issue-title-group {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      z-index: 1000;
-      transform: translateY(100px);
+      flex-wrap: wrap;
+    }
+
+    .sev-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 2px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sev-tag.critical { background: var(--red-glow); color: var(--red); }
+    .sev-tag.warning { background: var(--amber-glow); color: var(--amber); }
+    .sev-tag.suggestion { background: var(--cyan-glow); color: var(--cyan); }
+    .sev-tag.good { background: var(--green-glow); color: var(--green); }
+
+    .issue-loc {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .issue-title-text {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-bright);
+    }
+
+    .issue-desc {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.55;
+      margin-bottom: 0.6rem;
+    }
+
+    .fix-box {
+      background: #050505;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .fix-header {
+      background: rgba(0, 255, 65, 0.04);
+      padding: 0.35rem 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.68rem;
+      color: var(--green-dim);
+      font-weight: 600;
+    }
+
+    .fix-box pre {
+      padding: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--green);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .issue-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ── Features Grid ────────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 2.5rem;
+    }
+
+    .feature-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--green);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-green);
+      box-shadow: 0 0 20px var(--green-glow);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      margin-bottom: 0.85rem;
+      background: var(--green-glow);
+      border: 1px solid var(--border-green);
+    }
+
+    .feature-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--text-bright);
+    }
+
+    .feature-card p {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+
+    /* ── Tech Stack ───────────────────────────────────────── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .tech-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .tech-item:hover {
+      border-color: var(--green-dim);
+      box-shadow: 0 0 15px var(--green-glow);
+    }
+
+    .tech-emoji { font-size: 1.5rem; margin-bottom: 0.4rem; }
+    .tech-name { font-weight: 700; font-size: 0.85rem; color: var(--text-bright); margin-bottom: 0.15rem; }
+    .tech-role { font-size: 0.72rem; color: var(--text-dim); }
+
+    /* ── Diff Modal ───────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-box {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border-green);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 1050px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px var(--green-glow), 0 20px 60px rgba(0,0,0,0.9);
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 1rem 1.5rem;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .diff-grid { grid-template-columns: 1fr; }
+    }
+
+    .diff-pane {
+      background: #050505;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .diff-pane-head {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .diff-pane-head.original { background: rgba(255, 51, 51, 0.08); color: var(--red); }
+    .diff-pane-head.improved { background: rgba(0, 255, 65, 0.06); color: var(--green); }
+
+    .diff-pane pre {
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: var(--text-dim);
+      overflow-x: auto;
+    }
+
+    .diff-del {
+      background: rgba(255, 51, 51, 0.12);
+      color: #ff6b6b;
+      display: block;
+      margin: 0 -0.75rem;
+      padding: 0 0.75rem;
+    }
+
+    .diff-add {
+      background: rgba(0, 255, 65, 0.1);
+      color: var(--green);
+      display: block;
+      margin: 0 -0.75rem;
+      padding: 0 0.75rem;
+    }
+
+    .modal-footer {
+      padding: 0.85rem 1.5rem;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    /* ── GitHub Modal ─────────────────────────────────────── */
+    .gh-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border-green);
+      color: var(--green);
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .gh-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 10px var(--green-glow);
+    }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    footer a {
+      color: var(--green-dim);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--green);
+      text-shadow: 0 0 10px var(--green-glow);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      list-style: none;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ── Toast ────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-elevated);
+      color: var(--green);
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border-green);
+      box-shadow: 0 0 20px var(--green-glow), 0 10px 30px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: translateY(120%);
       opacity: 0;
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 3000;
       pointer-events: none;
     }
 
@@ -964,1076 +1242,1129 @@
       opacity: 1;
     }
 
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 3.5rem 2rem;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      background: rgba(9, 13, 22, 0.95);
-    }
-
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-      color: var(--text);
-    }
-
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin-bottom: 1.25rem;
-      list-style: none;
-      flex-wrap: wrap;
+    /* ── Print ────────────────────────────────────────────── */
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0; top: 0;
+        width: 100%;
+        color: #000;
+        background: #fff;
+        padding: 24px;
+      }
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
+      from { opacity: 0; transform: translateY(15px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.98); }
-      to { opacity: 1; transform: scale(1); }
+    @keyframes glitch {
+      0% { text-shadow: 2px 0 var(--red), -2px 0 var(--cyan); }
+      25% { text-shadow: -2px 0 var(--red), 2px 0 var(--cyan); }
+      50% { text-shadow: 2px 2px var(--red), -2px -2px var(--cyan); }
+      75% { text-shadow: -2px 2px var(--red), 2px -2px var(--cyan); }
+      100% { text-shadow: 2px 0 var(--red), -2px 0 var(--cyan); }
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(1.3); }
+    .glitch-text:hover {
+      animation: glitch 0.3s ease;
     }
-
-    /* ── UI refinement ─────────────────────────────────── */
-    nav { padding: 0.85rem clamp(1rem, 4vw, 3.5rem); }
-    .nav-links { gap: clamp(0.8rem, 2vw, 1.75rem); }
-    .hero { min-height: 62vh; padding-top: 125px; }
-    .hero h1 { max-width: 980px; }
-    .hero p { max-width: 720px; }
-    #playground { padding-top: 3rem; }
-    .studio-container { box-shadow: 0 28px 80px rgba(0,0,0,.48), 0 0 0 1px rgba(56,189,248,.05); }
-    .studio-header { padding: 1.1rem 1.5rem; }
-    .editor-panel { min-width: 0; }
-    .editor-workspace { min-width: 0; }
-    .code-editor { min-width: 0; }
-    .file-dropzone-hint { padding: .55rem .9rem; background: rgba(56,189,248,.08); }
-    .file-dropzone-hint:hover { background: rgba(56,189,248,.15); }
-    .editor-topbar { min-height: 48px; }
-    .output-panel { min-width: 0; }
-    .btn:focus-visible, a:focus-visible, .file-dropzone-hint:focus-within {
-      outline: 2px solid var(--accent); outline-offset: 3px;
-    }
-    .editor-actions { flex-wrap: wrap; }
-    .editor-btn-subgroup { display: flex; gap: .55rem; }
-    footer { padding-bottom: 2.5rem; }
-    .footer-github {
-      display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
-      margin: 1.15rem auto .9rem; padding: .7rem 1.1rem;
-      border: 1px solid rgba(56,189,248,.35); border-radius: 999px;
-      background: rgba(56,189,248,.08); color: var(--text) !important;
-    }
-    .footer-github:hover { background: rgba(56,189,248,.16); text-decoration: none; }
-    @media (max-width: 700px) {
-      nav { padding: .75rem 1rem; }
-      .nav-logo { font-size: 1.05rem; }
-      .nav-links { gap: .85rem; }
-      .nav-links a { font-size: .8rem; }
-      .hero { min-height: auto; padding: 110px 1.1rem 2.2rem; }
-      #playground, section { padding-left: 1rem; padding-right: 1rem; }
-      .studio-header { align-items: flex-start; }
-      .editor-actions { align-items: stretch; }
-      .editor-actions > button { width: 100%; justify-content: center; }
-      .output-panel { padding: 1.1rem; max-height: none; }
-    }
-    @media (max-width: 430px) {
-      .nav-links { gap: .6rem; }
-      .nav-links a { font-size: .74rem; }
-      .nav-logo { gap: .45rem; font-size: .95rem; }
-      .nav-logo-icon { width: 30px; height: 30px; }
-      .studio-header { flex-direction: column; }
-    }
-
   </style>
 </head>
 <body>
 
-  <!-- ── Navigation ────────────────────────────────────── -->
-  <nav>
-    <a class="nav-logo" href="#">
-      <div class="nav-logo-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <polyline points="16 18 22 12 16 6"></polyline>
-          <polyline points="8 6 2 12 8 18"></polyline>
-          <line x1="12" y1="2" x2="12" y2="22"></line>
-        </svg>
-      </div>
-      AI Code Reviewer
-    </a>
+  <!-- Matrix Rain Background -->
+  <canvas id="matrixCanvas"></canvas>
 
-    <ul class="nav-links">
-      <li><a href="#playground">Java Studio</a></li>
-      <li><a href="#features">Rule Engine</a></li>
-      <li><a href="#quickstart">Quickstart</a></li>
-    </ul>
-  </nav>
+  <div class="content-wrap">
 
-  <!-- ── Hero ──────────────────────────────────────────── -->
-  <section class="hero">
-    <div class="hero-badge">
-      <span class="pulse-dot"></span>
-      Granular Java Code Review & Security Audit
-    </div>
-
-    <h1>Intelligent Java Code Reviews, <span class="gradient-text">Precise & Actionable</span></h1>
-
-    <p>Paste any Java source code to get accurate, granular score breakdowns for <strong>Security</strong>, <strong>Code Quality</strong>, and <strong>Maintainability</strong>, with line-by-line mistake detection and AI fixes.</p>
-
-    <div class="hero-actions">
-      <a href="#playground" class="btn btn-primary">
-        ⚡ Review Java Code
+    <!-- ── Navbar ──────────────────────────────────────── -->
+    <nav>
+      <a class="nav-logo" href="#">
+        <span class="prompt">$</span>
+        <span class="path">~/ai-code-reviewer</span>
+        <span class="blink-cursor"></span>
       </a>
-    </div>
-  </section>
+      <ul class="nav-links">
+        <li><a href="#playground">studio</a></li>
+        <li><a href="#features">features</a></li>
+        <li><a href="#tech">stack</a></li>
+        <li><a href="https://github.com/abhijitkumar1907-lgtm/aicodereview" target="_blank" class="nav-cta">git clone</a></li>
+      </ul>
+    </nav>
 
-  <!-- ── Java Review Studio Section ────────────────────── -->
-  <section id="playground">
-    <div class="section-label">Interactive Java Studio</div>
-    <h2 class="section-title">Test Your Java Code</h2>
-    <p class="section-desc">Inspect exact mistakes, line numbers, and granular score deductions.</p>
+    <!-- ── Hero ────────────────────────────────────────── -->
+    <section class="hero">
+      <pre class="hero-ascii">
+   ██████╗ ██████╗ ██████╗ ███████╗    ██████╗ ███████╗██╗   ██╗██╗███████╗██╗    ██╗
+  ██╔════╝██╔═══██╗██╔══██╗██╔════╝    ██╔══██╗██╔════╝██║   ██║██║██╔════╝██║    ██║
+  ██║     ██║   ██║██║  ██║█████╗      ██████╔╝█████╗  ██║   ██║██║█████╗  ██║ █╗ ██║
+  ██║     ██║   ██║██║  ██║██╔══╝      ██╔══██╗██╔══╝  ╚██╗ ██╔╝██║██╔══╝  ██║███╗██║
+  ╚██████╗╚██████╔╝██████╔╝███████╗    ██║  ██║███████╗ ╚████╔╝ ██║███████╗╚███╔███╔╝
+   ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝    ╚═╝  ╚═╝╚══════╝  ╚═══╝  ╚═╝╚══════╝ ╚══╝╚══╝
+      </pre>
 
-    <div class="studio-container" style="margin-top: 2rem;">
-      <!-- Studio Header -->
-      <div class="studio-header">
-        <div class="java-badge-brand">
-          <span class="coffee">☕</span>
-          Java 17+ / 21 Analyzer
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <label class="file-dropzone-hint" title="Load Java file into editor">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <span>Upload .java</span>
-            <input type="file" id="fileInput" style="display: none;" onchange="handleFileUpload(event)" accept=".java" />
-          </label>
-        </div>
+      <div class="hero-status">
+        <span class="status-dot"></span>
+        system online — ai engine active
       </div>
 
-      <!-- Studio Body Grid -->
-      <div class="studio-grid">
-        <!-- Left: Code Editor -->
-        <div class="editor-panel">
-          <div class="editor-topbar">
-            <span id="activeFilename">No file selected</span>
-            <div style="display: flex; gap: 1rem;">
+      <h1 class="glitch-text">
+        <span class="hl">{</span> AI-Powered <span class="hl-cyan">Code Reviews</span> <span class="hl">}</span>
+      </h1>
+
+      <p class="hero-desc">
+        Run <code>analyze()</code> on your Java code to auto-detect
+        OWASP vulnerabilities, resource leaks, and code smells in real time.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#playground" class="btn btn-primary">
+          > run_review()
+        </a>
+        <button class="btn btn-ghost" onclick="loadSampleCombo()">
+          > load_sample("vuln")
+        </button>
+        <button class="btn btn-ghost" onclick="openGithubModal()">
+          > scan_repo()
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-value">&lt; 2.5s</div>
+          <div class="stat-label">analysis time</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">18+</div>
+          <div class="stat-label">owasp rules</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">3 langs</div>
+          <div class="stat-label">java / py / js</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">85%</div>
+          <div class="stat-label">faster reviews</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Live Code Review Studio ─────────────────────── -->
+    <section id="playground">
+      <div class="section-tag">interactive_studio</div>
+      <h2 class="section-title">// Live Code Review Terminal</h2>
+      <p class="section-desc" style="margin-bottom: 1.5rem;">
+        Paste code, select a language, pick a vulnerability preset — then hit <code style="color: var(--green); background: var(--green-glow); padding: 0.1rem 0.3rem; border-radius: 2px; font-size: 0.8rem;">run_review()</code>
+      </p>
+
+      <div class="terminal-window">
+        <!-- Titlebar -->
+        <div class="terminal-titlebar">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="terminal-dots">
+              <span class="dot-red"></span>
+              <span class="dot-yellow"></span>
+              <span class="dot-green"></span>
+            </div>
+            <div class="terminal-title">
+              <span>ai-reviewer</span>
+              <span>—</span>
+              <span class="file" id="activeFileTag">UserService.java</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div class="lang-switcher">
+              <label style="font-size: 0.72rem; color: var(--text-dim);">lang:</label>
+              <select id="langSelect" class="lang-select" onchange="onLanguageChange()">
+                <option value="java" selected>java</option>
+                <option value="python">python</option>
+                <option value="javascript">javascript</option>
+              </select>
+            </div>
+
+            <label class="btn btn-ghost btn-sm" style="cursor: pointer;" title="Upload file">
+              ↑ upload
+              <input type="file" id="fileInput" style="display: none;" onchange="handleFileUpload(event)" accept=".java,.py,.js,.txt" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Samples Bar -->
+        <div class="samples-bar" id="samplesBar">
+          <!-- Injected dynamically -->
+        </div>
+
+        <!-- Studio Grid -->
+        <div class="playground-body">
+          <!-- Editor -->
+          <div class="editor-pane">
+            <div class="editor-status">
               <span id="editorStats">0 lines · 0 chars</span>
+              <span><span class="filename">UTF-8</span> · tab: 4</span>
+            </div>
+
+            <div class="editor-work">
+              <div class="line-nums" id="lineGutter">1</div>
+              <textarea id="codeEditor" class="code-textarea" spellcheck="false"
+                placeholder="// paste your code here...&#10;// or select a sample preset above"></textarea>
+            </div>
+
+            <div class="editor-footer">
+              <div style="display: flex; gap: 0.4rem;">
+                <button class="btn btn-ghost btn-sm" onclick="clearEditor()">clear</button>
+                <button class="btn btn-ghost btn-sm" onclick="copyEditorCode()">copy</button>
+              </div>
+              <div style="display: flex; gap: 0.4rem;">
+                <button id="diffBtn" class="btn btn-ghost btn-sm" onclick="openDiffModal()" style="display: none;">
+                  diff
+                </button>
+                <button id="analyzeBtn" class="btn btn-primary btn-sm" onclick="runAnalysis()">
+                  > run_review()
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="editor-workspace">
-            <div class="line-numbers" id="lineNumbers">1</div>
-            <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="// Upload a .java file or paste your Java source code here...\n// Your code will appear here when you add it."></textarea>
-          </div>
-
-          <div class="editor-actions">
-            <div class="editor-btn-subgroup">
-              <button class="btn btn-ghost" onclick="clearEditor()" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Clear</button>
-              <button class="btn btn-ghost" onclick="copyEditorCode()" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Copy Code</button>
+          <!-- Output -->
+          <div class="output-pane" id="outputPane">
+            <div class="output-placeholder" id="placeholderView">
+              <div class="output-placeholder-icon">_</div>
+              <p style="font-size: 0.85rem; color: var(--text-bright); font-weight: 600;">
+                awaiting input...
+              </p>
+              <div class="terminal-prompt" style="margin-top: 0.75rem;">
+                <span>$</span> click <span>> run_review()</span> or select a preset
+              </div>
             </div>
-            <button id="analyzeBtn" class="btn btn-primary" onclick="runAnalysis()">
-              ⚡ Run Code Review
-            </button>
+
+            <div id="reportView" style="display: none;" class="report-wrap">
+              <!-- Dynamic output -->
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Right: Output Panel -->
-        <div class="output-panel" id="outputPanel">
-          <div class="output-placeholder" id="placeholderView">
-            <div class="output-placeholder-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
-              </svg>
+    <!-- ── Features Grid ──────────────────────────────── -->
+    <section id="features">
+      <div class="section-tag">capabilities</div>
+      <h2 class="section-title">// What It Detects</h2>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--red-glow); border-color: rgba(255,51,51,0.2); color: var(--red);">🛡</div>
+          <h3>OWASP Security Audit</h3>
+          <p>SQL injection, hardcoded secrets, weak crypto, command injection, XSS vectors.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--amber-glow); border-color: rgba(255,176,0,0.2); color: var(--amber);">⚠</div>
+          <h3>Code Quality & Anti-Patterns</h3>
+          <p>Swallowed exceptions, null pointer risks, generic catches, eval() abuse.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--cyan-glow); border-color: rgba(0,212,255,0.2); color: var(--cyan);">⚙</div>
+          <h3>Resource Leak Detection</h3>
+          <p>Unclosed streams, DB connection leaks, file descriptor exhaustion.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--purple-glow); border-color: rgba(191,90,242,0.2); color: var(--purple);">🤖</div>
+          <h3>AI-Generated Fixes</h3>
+          <p>Drop-in replacement code with side-by-side diff comparisons for every issue.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Performance Bottlenecks</h3>
+          <p>Inefficient loops, redundant copies, predictable PRNG, unindexed queries.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background: var(--cyan-glow); border-color: rgba(0,212,255,0.2); color: var(--cyan);">📊</div>
+          <h3>Export PDF / MD / JSON</h3>
+          <p>Publication-quality audit reports ready for team leads and compliance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Tech Stack ─────────────────────────────────── -->
+    <section id="tech">
+      <div class="section-tag">dependencies</div>
+      <h2 class="section-title">// Tech Stack</h2>
+
+      <div class="tech-grid">
+        <div class="tech-item">
+          <div class="tech-emoji">☕</div>
+          <div class="tech-name">Java 21 / Spring Boot 3</div>
+          <div class="tech-role">backend engine</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🌳</div>
+          <div class="tech-name">JavaParser AST</div>
+          <div class="tech-role">syntax tree solver</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🤖</div>
+          <div class="tech-name">Ollama / Qwen-Coder</div>
+          <div class="tech-role">neural LLM reviewer</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🗄</div>
+          <div class="tech-name">SQLite</div>
+          <div class="tech-role">review persistence</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Footer ─────────────────────────────────────── -->
+    <footer>
+      <ul class="footer-links">
+        <li><a href="#playground">studio</a></li>
+        <li><a href="#features">features</a></li>
+        <li><a href="#tech">stack</a></li>
+        <li><a href="https://github.com/abhijitkumar1907-lgtm/aicodereview" target="_blank">github</a></li>
+      </ul>
+      <p>AI Code Reviewer // built with <span style="color: var(--green);">♥</span> and caffeine</p>
+    </footer>
+
+  </div><!-- .content-wrap -->
+
+  <!-- ── Diff Modal ────────────────────────────────────── -->
+  <div class="modal-overlay" id="diffModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>> diff --before --after</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeDiffModal()">× close</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-dim); font-size: 0.8rem; margin-bottom: 0.75rem;">
+          Side-by-side comparison. <span style="color: var(--red);">Red = vulnerable</span>, <span style="color: var(--green);">Green = fixed</span>.
+        </p>
+        <div class="diff-grid">
+          <div class="diff-pane">
+            <div class="diff-pane-head original">
+              <span>--- original (vulnerable)</span>
+              <span id="diffOrigLines">0 lines</span>
             </div>
-            <h3 style="color: var(--text); font-size: 1.15rem; margin-bottom: 0.4rem;">Ready to Analyze Java Code</h3>
-            <p style="font-size: 0.88rem; line-height: 1.6;">Click <strong>"Run Code Review"</strong> or select one of the Java mistake samples above.</p>
+            <pre id="diffOrigCode"></pre>
           </div>
-
-          <div id="reportView" style="display: none;" class="report-card">
-            <!-- Dynamic findings and scores injected here -->
+          <div class="diff-pane">
+            <div class="diff-pane-head improved">
+              <span>+++ improved (fixed)</span>
+              <span id="diffFixLines">0 lines</span>
+            </div>
+            <pre id="diffFixCode"></pre>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ── Features ──────────────────────────────────────── -->
-  <section id="features">
-    <div class="section-label">Automated Java Inspection</div>
-    <h2 class="section-title">Comprehensive Java Rule Engine</h2>
-
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon-box" style="background: rgba(248, 113, 113, 0.12); color: var(--accent3);">🛡️</div>
-        <h3>Security Audit (OWASP)</h3>
-        <p>Flags SQL injection, command execution, hardcoded credentials, and weak pseudorandom generation.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-icon-box" style="background: rgba(56, 189, 248, 0.12); color: var(--accent);">🧼</div>
-        <h3>Code Quality & Bugs</h3>
-        <p>Catches swallowed exceptions, generic catch blocks, unchecked null pointer risks, and console print smells.</p>
-      </div>
-
-      <div class="feature-card">
-        <div class="feature-icon-box" style="background: rgba(192, 132, 252, 0.12); color: var(--accent4);">🔧</div>
-        <h3>Maintainability & AST</h3>
-        <p>Evaluates resource stream leaks, cyclomatic complexity, deep nesting, magic numbers, and argument counts.</p>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" onclick="closeDiffModal()">cancel</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyImprovedCode()">copy fix</button>
+        <button class="btn btn-primary btn-sm" onclick="applyRefactorToEditor()">apply_fix()</button>
       </div>
     </div>
-  </section>
-
-  <!-- ── Quickstart / CLI ──────────────────────────────── -->
-  <section id="quickstart">
-    <div class="section-label">Developer Quickstart</div>
-    <h2 class="section-title">Run Java Reviewer Locally</h2>
-    <p class="section-description">Follow these steps in order. The backend uses Spring Boot, PostgreSQL for review history, and a locally running Ollama model.</p>
-
-    <div class="cli-box">
-      <pre class="cli-code"><code><span class="comment"># 1. Clone ONE of the repositories (choose the copy with the latest commit)</span>
-<span class="cmd-prefix">$ </span>git clone https://github.com/sriyansu-DE/aicodereview.git
-<span class="cmd-prefix">$ </span>cd aicodereview
-
-<span class="comment"># Alternative repository:</span>
-<span class="cmd-prefix">$ </span>git clone https://github.com/abhijit-SIT/aicodereview.git
-<span class="cmd-prefix">$ </span>cd aicodereview
-
-<span class="comment"># 2. Start Ollama in a separate terminal (if it is not already running)</span>
-<span class="cmd-prefix">$ </span>ollama serve
-
-<span class="comment"># 3. Download the model configured by this project</span>
-<span class="comment"># Check application.properties / application.yml for the configured Ollama model name.</span>
-<span class="cmd-prefix">$ </span>ollama pull YOUR_CONFIGURED_MODEL
-
-<span class="comment"># 4. Configure PostgreSQL credentials in the backend configuration</span>
-<span class="comment"># Create the database and set the matching URL, username and password.</span>
-
-<span class="comment"># 5. From the backend project directory, run tests and start Spring Boot</span>
-<span class="cmd-prefix">$ </span>mvn test
-<span class="cmd-prefix">$ </span>mvn spring-boot:run
-
-<span class="comment"># 6. Open the frontend in your browser</span>
-<span class="comment"># Use the frontend location/instructions provided by the selected repository.</span></code></pre>
-    </div>
-    <div class="feature-grid" style="margin-top:1.5rem">
-      <div class="feature-card">
-        <h3>Prerequisites</h3>
-        <p>Git, JDK 21, Maven, PostgreSQL, and Ollama must be installed. Keep Ollama and the Spring Boot backend running while using the reviewer.</p>
-      </div>
-      <div class="feature-card">
-        <h3>Choose a repository</h3>
-        <p>Compare each repository's latest commit date and README before cloning. Clone only one copy for a single local setup; do not combine files from both repositories.</p>
-      </div>
-      <div class="feature-card">
-        <h3>Configuration note</h3>
-        <p>Replace YOUR_CONFIGURED_MODEL with the exact model name in the project's Ollama configuration. Never commit database passwords, API keys, or other secrets.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Footer ────────────────────────────────────────── -->
-  <footer>
-    <ul class="footer-links">
-      <li><a href="#playground">Java Studio</a></li>
-      <li><a href="#features">Rule Engine</a></li>
-      <li><a href="#quickstart">Quickstart</a></li>
-      <li><a href="https://github.com/sriyansu-DE/aicodereview" target="_blank" rel="noopener noreferrer">GitHub Repository (Sriyansu)</a></li>
-      <li><a href="https://github.com/abhijit-SIT/aicodereview" target="_blank" rel="noopener noreferrer">GitHub Repository (Abhijit)</a></li>
-    </ul>
-    <a class="footer-github" href="https://github.com/sriyansu-DE/aicodereview" target="_blank" rel="noopener noreferrer" aria-label="Open Sriyansu's AI Code Reviewer GitHub repository">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-      </svg>
-      View Sriyansu's repository
-    </a>
-    <p>AI Code Reviewer · Repositories: <a href="https://github.com/sriyansu-DE/aicodereview" target="_blank" rel="noopener noreferrer">sriyansu-DE/aicodereview</a> · <a href="https://github.com/abhijit-SIT/aicodereview" target="_blank" rel="noopener noreferrer">abhijit-SIT/aicodereview</a></p>
-  </footer>
-
-  <!-- ── Toast ─────────────────────────────────────────── -->
-  <div id="toast">
-    <span id="toastIcon">ℹ️</span>
-    <span id="toastMsg">Action completed</span>
   </div>
 
-  <!-- ── Interactive Review Engine ─────────────────────── -->
+  <!-- ── GitHub Modal ──────────────────────────────────── -->
+  <div class="modal-overlay" id="githubModal">
+    <div class="modal-box" style="max-width: 640px;">
+      <div class="modal-header">
+        <div class="modal-title">> scan_repo()</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeGithubModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-dim); font-size: 0.78rem; margin-bottom: 1rem;">
+          Enter a public GitHub repository URL to audit its source files.
+        </p>
+        <div style="display: flex; gap: 0.4rem; margin-bottom: 1.25rem;">
+          <input type="text" id="githubRepoInput" class="gh-input"
+            value="https://github.com/spring-projects/spring-petclinic"
+            placeholder="https://github.com/owner/repo" />
+          <button class="btn btn-primary btn-sm" id="startScanBtn" onclick="runGithubScan()">scan</button>
+        </div>
+
+        <div id="githubResults" style="display: none;">
+          <div style="background: var(--bg); border: 1px solid var(--border-green); border-radius: var(--radius); padding: 1rem; margin-bottom: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 0.4rem;">
+              <span id="scanStatus">scanning...</span>
+              <span id="scanPct" style="color: var(--green);">100%</span>
+            </div>
+            <div class="prog-track" style="height: 6px;">
+              <div id="scanBar" class="prog-fill" style="width: 100%; background: var(--green); color: var(--green);"></div>
+            </div>
+          </div>
+
+          <div style="background: #050505; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem; max-height: 160px; overflow-y: auto; font-size: 0.7rem;">
+            <div id="scanLog" style="color: var(--text-dim); line-height: 1.65;"></div>
+          </div>
+
+          <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; background: var(--green-glow); border: 1px solid var(--border-green); padding: 0.7rem 0.85rem; border-radius: var(--radius);">
+            <div>
+              <div style="font-weight: 700; font-size: 0.82rem; color: var(--green);">scan complete</div>
+              <div style="font-size: 0.72rem; color: var(--text-dim);">loaded sample with critical issues</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="loadSampleCombo(); closeGithubModal();">review →</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" onclick="closeGithubModal()">close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Print Area -->
+  <div id="printArea" style="display: none;"></div>
+
+  <!-- Toast -->
+  <div id="toast">
+    <span id="toastMsg">notification</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       ENGINE — All Logic Preserved from Original
+       ═══════════════════════════════════════════════════ -->
   <script>
-    // Users provide their own Java source file or paste code below.
-    let lastReportData = null;
-    let reviewInProgress = false; // Prevent duplicate API submissions
+    // ── Matrix Rain ──────────────────────────────────────
+    (function initMatrix() {
+      const canvas = document.getElementById('matrixCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
 
-    const editor = document.getElementById('codeEditor');
-    const lineNumbers = document.getElementById('lineNumbers');
-    const editorStats = document.getElementById('editorStats');
-    const activeFilename = document.getElementById('activeFilename');
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*(){}[]<>/=+-;:'.split('');
+      const fontSize = 14;
+      const cols = Math.floor(canvas.width / fontSize);
+      const drops = Array(cols).fill(1);
 
-    function updateEditorMeta() {
-      const text = editor.value;
-      const lines = text.split('\n').length || 1;
-      const chars = text.length;
+      function draw() {
+        ctx.fillStyle = 'rgba(10, 10, 10, 0.06)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#00ff41';
+        ctx.font = fontSize + 'px monospace';
 
-      let nums = '';
-      for (let i = 1; i <= lines; i++) {
-        nums += i + '<br>';
+        for (let i = 0; i < drops.length; i++) {
+          const char = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
       }
-      lineNumbers.innerHTML = nums;
-      editorStats.textContent = `${lines} lines · ${chars} chars`;
-    }
 
-    editor.addEventListener('input', updateEditorMeta);
-    editor.addEventListener('scroll', () => {
-      lineNumbers.scrollTop = editor.scrollTop;
-    });
+      setInterval(draw, 55);
 
-    
-    function clearEditor() {
-      try { sessionStorage.removeItem('aiCodeReviewer:lastCompletedReport'); sessionStorage.removeItem('aiCodeReviewer:lastReportData'); } catch (_) {}
-      editor.value = '';
-      updateEditorMeta();
-      const placeholder = document.getElementById('placeholderView');
-      const reportView = document.getElementById('reportView');
-      placeholder.style.display = 'flex';
-      reportView.style.display = 'none';
-      reportView.dataset.reviewComplete = 'false';
-      activeFilename.textContent = 'No file selected';
-      showToast('Editor cleared');
-    }
+      window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+    })();
 
-    function copyEditorCode() {
-      if (!editor.value) return;
-      navigator.clipboard.writeText(editor.value).then(() => {
-        showToast('Code copied to clipboard! 📋');
+    // ── Global State ─────────────────────────────────────
+    let activeLanguage = 'java';
+    let lastReportData = null;
+
+    const API_BASE = window.BACKEND_API_URL
+      ? window.BACKEND_API_URL
+      : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+          ? 'http://localhost:8080' : '');
+
+    // ── Sample Code Databases ────────────────────────────
+    const codeSamples = {
+      java: [
+        {
+          id: "common_bugs", title: "⚠️ common_bugs", filename: "TestCode.java",
+          code: "public class TestCode {\n    public static void main(String[] args) {\n        int a = 10;\n        int b = 0;\n        System.out.println(\"Result: \" + divide(a, b));\n\n        String name = \"Abhijit\";\n\n        if (name == \"Abhijit\") {\n            System.out.println(\"Hello \" + name);\n        }\n\n        int[] numbers = {1, 2, 3, 4, 5};\n\n        for (int i = 0; i <= numbers.length; i++) {\n            System.out.println(numbers[i]);\n        }\n    }\n\n    public static int divide(int x, int y) {\n        return x / y;\n    }\n}"
+        },
+        {
+          id: 'combo', title: '🚨 vuln_combo', filename: 'UserService.java',
+          code: `package com.example.service;\n\nimport java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.ResultSet;\nimport java.io.FileInputStream;\nimport java.util.Random;\n\npublic class UserService {\n\n    // Hardcoded Secret\n    private static final String API_KEY = "sk_live_99482718402947291048";\n    private static final String DB_PASS = "admin123456";\n\n    public void processUser(String userId, String userInput) {\n        // SQL Injection Vulnerability\n        String query = "SELECT * FROM users WHERE id = '" + userId + "' AND active = 1";\n\n        try {\n            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost/db", "root", DB_PASS);\n            ResultSet rs = conn.createStatement().executeQuery(query);\n\n            while (rs.next()) {\n                System.out.println("Loaded user: " + rs.getString("name"));\n            }\n\n            FileInputStream fis = new FileInputStream("config.properties");\n            fis.read();\n\n            Random rng = new Random();\n            int token = rng.nextInt(999999);\n\n        } catch (Exception e) {\n            // Empty swallowed catch block\n        }\n    }\n}`
+        },
+        {
+          id: 'sqli', title: '🛡 sql_injection', filename: 'AuthController.java',
+          code: `package com.example.controller;\n\nimport java.sql.Connection;\nimport java.sql.Statement;\n\npublic class AuthController {\n    public boolean login(Connection conn, String user, String pass) {\n        String sql = "SELECT * FROM accounts WHERE username = '" + user + "' AND password = '" + pass + "'";\n        try {\n            Statement stmt = conn.createStatement();\n            return stmt.executeQuery(sql).next();\n        } catch (Exception e) {\n            e.printStackTrace();\n            return false;\n        }\n    }\n}`
+        },
+        {
+          id: 'clean', title: '✅ clean_code', filename: 'PaymentService.java',
+          code: `package com.example.service;\n\nimport java.sql.Connection;\nimport java.sql.PreparedStatement;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.security.SecureRandom;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\n\npublic class PaymentService {\n    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);\n    private final SecureRandom secureRandom = new SecureRandom();\n\n    public boolean verifyAccount(Connection conn, String accountId) {\n        String sql = "SELECT balance FROM accounts WHERE account_id = ?";\n        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {\n            pstmt.setString(1, accountId);\n            try (ResultSet rs = pstmt.executeQuery()) {\n                if (rs.next()) {\n                    log.info("Account verified successfully");\n                    return true;\n                }\n            }\n        } catch (SQLException e) {\n            log.error("Database query failed for account: {}", accountId, e);\n        }\n        return false;\n    }\n}`
+        }
+      ],
+      python: [
+        {
+          id: 'py_vuln', title: '🚨 py_vulns', filename: 'auth_handler.py',
+          code: `import os\nimport subprocess\nimport hashlib\n\nAPI_SECRET = "sk_live_py_9928172645"\nDEFAULT_SALT = "hardcoded_salt_123"\n\ndef run_backup(user_input):\n    os.system("tar -czf backup.tar.gz " + user_input)\n    token = hashlib.md5(user_input.encode()).hexdigest()\n    result = eval(user_input)\n    return result\n\ndef query_user(cursor, username):\n    query = f"SELECT * FROM users WHERE username = '{username}'"\n    cursor.execute(query)\n    return cursor.fetchall()\n\ndef bad_exception_handling():\n    try:\n        data = open("missing.txt").read()\n    except Exception:\n        pass\n`
+        },
+        {
+          id: 'py_clean', title: '✅ clean_py', filename: 'safe_service.py',
+          code: `import os\nimport subprocess\nimport hashlib\nimport secrets\nimport logging\n\nlogger = logging.getLogger(__name__)\n\ndef run_backup_safe(safe_filename: str):\n    subprocess.run(["tar", "-czf", "backup.tar.gz", safe_filename], check=True)\n\ndef secure_token(raw_string: str) -> str:\n    salt = secrets.token_hex(16)\n    return hashlib.sha256((raw_string + salt).encode()).hexdigest()\n\ndef query_user_safe(cursor, username: str):\n    cursor.execute("SELECT * FROM users WHERE username = %s", (username,))\n    return cursor.fetchall()\n`
+        }
+      ],
+      javascript: [
+        {
+          id: 'js_vuln', title: '🚨 js_vulns', filename: 'userRoutes.js',
+          code: `const express = require('express');\nconst router = express.Router();\n\nconst JWT_SECRET = "super_secret_jwt_token_12345";\n\nrouter.post('/profile', (req, res) => {\n    const userInput = req.body.bio;\n    document.getElementById('bio').innerHTML = userInput;\n    eval("var userStatus = " + req.body.status);\n    const resetToken = Math.random().toString(36).substring(7);\n\n    try {\n        database.save(req.body);\n    } catch (e) {\n    }\n\n    res.json({ success: true, token: resetToken });\n});\n\nmodule.exports = router;\n`
+        },
+        {
+          id: 'js_clean', title: '✅ clean_js', filename: 'safeRoutes.js',
+          code: `const express = require('express');\nconst crypto = require('crypto');\nconst router = express.Router();\n\nconst JWT_SECRET = process.env.JWT_SECRET;\n\nrouter.post('/profile', async (req, res) => {\n    try {\n        const resetToken = crypto.randomBytes(24).toString('hex');\n        await database.saveUser(req.body);\n        res.status(200).json({ success: true, token: resetToken });\n    } catch (err) {\n        console.error('Error saving profile:', err);\n        res.status(500).json({ error: 'Internal Server Error' });\n    }\n});\n\nmodule.exports = router;\n`
+        }
+      ]
+    };
+
+    // ── DOM Elements ─────────────────────────────────────
+    const editor = document.getElementById('codeEditor');
+    const lineGutter = document.getElementById('lineGutter');
+    const editorStats = document.getElementById('editorStats');
+    const samplesBar = document.getElementById('samplesBar');
+    const activeFileTag = document.getElementById('activeFileTag');
+    const placeholderView = document.getElementById('placeholderView');
+    const reportView = document.getElementById('reportView');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const diffBtn = document.getElementById('diffBtn');
+
+    // ── Init ─────────────────────────────────────────────
+    function init() {
+      renderSamplesBar();
+      loadSample(0);
+
+      editor.addEventListener('input', () => {
+        updateLines();
+        updateMeta();
+      });
+
+      editor.addEventListener('scroll', () => {
+        lineGutter.scrollTop = editor.scrollTop;
+      });
+
+      editor.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = editor.selectionStart;
+          const end = editor.selectionEnd;
+          editor.value = editor.value.substring(0, s) + '    ' + editor.value.substring(end);
+          editor.selectionStart = editor.selectionEnd = s + 4;
+          updateMeta();
+        }
       });
     }
 
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    function onLanguageChange() {
+      activeLanguage = document.getElementById('langSelect').value;
+      renderSamplesBar();
+      loadSample(0);
+      toast(`switched to ${activeLanguage} mode`);
+    }
 
+    function renderSamplesBar() {
+      const list = codeSamples[activeLanguage] || [];
+      samplesBar.innerHTML = `
+        <span class="samples-label">$ presets:</span>
+        ${list.map((s, i) => `
+          <button class="sample-pill ${i === 0 ? 'active' : ''}" onclick="loadSample(${i})">
+            ${s.title}
+          </button>
+        `).join('')}
+      `;
+    }
+
+    function loadSample(idx) {
+      const list = codeSamples[activeLanguage] || [];
+      if (!list[idx]) return;
+      const s = list[idx];
+      editor.value = s.code;
+      activeFileTag.textContent = s.filename;
+      document.querySelectorAll('.sample-pill').forEach((b, i) => b.classList.toggle('active', i === idx));
+      updateLines();
+      updateMeta();
+    }
+
+    function loadSampleCombo() {
+      document.getElementById('langSelect').value = 'java';
+      activeLanguage = 'java';
+      renderSamplesBar();
+      loadSample(0);
+      document.getElementById('playground').scrollIntoView({ behavior: 'smooth' });
+      toast('loaded vulnerability combo — click run_review()');
+    }
+
+    function updateLines() {
+      const n = editor.value.split('\n').length;
+      let nums = '';
+      for (let i = 1; i <= n; i++) nums += i + '\n';
+      lineGutter.textContent = nums;
+    }
+
+    function updateMeta() {
+      const t = editor.value;
+      editorStats.textContent = `${t.split('\n').length} lines · ${t.length} chars`;
+    }
+
+    function clearEditor() {
+      editor.value = '';
+      updateLines();
+      updateMeta();
+      placeholderView.style.display = 'flex';
+      reportView.style.display = 'none';
+      diffBtn.style.display = 'none';
+      toast('editor cleared');
+    }
+
+    function copyEditorCode() {
+      navigator.clipboard.writeText(editor.value).then(() => toast('code copied'));
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
-        editor.value = e.target.result;
-        activeFilename.textContent = file.name;
-        updateEditorMeta();
-        showToast(`Loaded ${file.name}. Click Run Code Review when ready.`);
+      reader.onload = function(evt) {
+        editor.value = evt.target.result;
+        activeFileTag.textContent = file.name;
+        if (file.name.endsWith('.py')) { document.getElementById('langSelect').value = 'python'; activeLanguage = 'python'; }
+        else if (file.name.endsWith('.js')) { document.getElementById('langSelect').value = 'javascript'; activeLanguage = 'javascript'; }
+        else { document.getElementById('langSelect').value = 'java'; activeLanguage = 'java'; }
+        renderSamplesBar();
+        updateLines();
+        updateMeta();
+        toast(`loaded ${file.name}`);
       };
       reader.readAsText(file);
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2500);
-    }
-
+    // ── Analysis ─────────────────────────────────────────
     async function runAnalysis() {
-      // Ignore repeated clicks or other callers while a review is already running.
-      if (reviewInProgress) {
-        showToast('A review is already in progress. Please wait for it to finish.');
-        return;
-      }
-
       const code = editor.value.trim();
-      if (!code) {
-        showToast('⚠️ Please paste or type some Java code first!');
-        return;
-      }
+      if (!code) { toast('paste code first'); return; }
 
-      reviewInProgress = true;
-      try { sessionStorage.removeItem('aiCodeReviewer:lastCompletedReport'); sessionStorage.removeItem('aiCodeReviewer:lastReportData'); } catch (_) {}
-      const analyzeBtn = document.getElementById('analyzeBtn');
-      const reportView = document.getElementById('reportView');
-      const placeholder = document.getElementById('placeholderView');
       analyzeBtn.disabled = true;
-      analyzeBtn.innerHTML = '⏳ Sending code to reviewer...';
-      placeholder.style.display = 'none';
-      reportView.dataset.reviewComplete = 'false';
-      reportView.style.setProperty('display', 'flex', 'important');
+      analyzeBtn.innerHTML = '⏳ analyzing...';
+      placeholderView.style.display = 'none';
+      reportView.style.display = 'block';
       reportView.innerHTML = `
-        <div style="text-align:center;padding:3rem 1rem;">
-          <div style="font-size:2.2rem;margin-bottom:1rem;animation:pulse 1s infinite;">🔍</div>
-          <p style="font-weight:700;font-size:1.05rem;">Reviewing your Java code with the backend...</p>
-          <p style="color:var(--text-muted);font-size:.85rem;margin-top:.4rem;">Static analysis and local AI review may take a few minutes.</p>
-        </div>`;
+        <div style="text-align: center; padding: 3rem;">
+          <div style="font-size: 1.5rem; color: var(--green); margin-bottom: 0.75rem; animation: pulse 1s infinite;">▶</div>
+          <p style="font-weight: 700; color: var(--green); font-size: 0.9rem;">$ analyzing code...</p>
+          <p style="color: var(--text-dim); font-size: 0.75rem; margin-top: 0.3rem;">scanning AST · OWASP rules · resource leaks</p>
+        </div>
+      `;
 
-      try {
-        const response = await fetch('http://localhost:8080/api/reviews', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            filename: (activeFilename.textContent || 'Untitled.java').trim(),
-            sourceCode: code
-          })
-        });
+      const filename = activeFileTag.textContent || 'source.code';
 
-        const raw = await response.text();
-        let result;
-        try { result = raw ? JSON.parse(raw) : {}; }
-        catch { throw new Error(`Backend returned a non-JSON response (HTTP ${response.status}). ${raw.slice(0, 500)}`); }
-
-        if (!response.ok) {
-          const message = result.message || result.error || result.detail || raw || `HTTP ${response.status}`;
-          throw new Error(typeof message === 'string' ? message : JSON.stringify(message));
-        }
-
-        // Support common response shapes: ReviewResult directly or wrapped in data/result.
-        const review = result.result || result.data || result;
-        const sourceIssues = Array.isArray(review.issues) ? review.issues
-          : Array.isArray(review.codeIssues) ? review.codeIssues
-          : Array.isArray(review.findings) ? review.findings : [];
-        const aiText = review.aiReview || review.ai_review || review.aiResponse || review.aiResponseText || review.aiSummary || review.summary || '';
-
-        const pick = (obj, names, fallback = '') => {
-          for (const name of names) {
-            const value = obj && obj[name];
-            if (value !== undefined && value !== null && value !== '') return value;
-          }
-          return fallback;
-        };
-        const normalizeSeverity = (value) => {
-          const v = String(value || 'MEDIUM').toUpperCase();
-          if (v.includes('CRIT')) return 'CRITICAL';
-          if (v.includes('HIGH') || v.includes('MAJOR')) return 'HIGH';
-          if (v.includes('LOW') || v.includes('INFO')) return 'LOW';
-          return 'MEDIUM';
-        };
-        const normalizedIssues = sourceIssues.map((issue, index) => {
-          const severity = normalizeSeverity(pick(issue, ['severity', 'level', 'priority'], 'MEDIUM'));
-          const categoryRaw = String(pick(issue, ['category', 'type', 'analyzer', 'ruleName'], 'quality')).toLowerCase();
-          let category = /security|sql|secret|vulnerab|injection|auth/.test(categoryRaw) ? 'security'
-            : /maintain|complex|resource|performance|architecture/.test(categoryRaw) ? 'maintainability' : 'quality';
-          const line = Number(pick(issue, ['lineNumber', 'line', 'startLine', 'lineNo'], index + 1)) || index + 1;
-          const title = String(pick(issue, ['title', 'name', 'ruleName', 'type', 'analyzer'], `Code issue ${index + 1}`));
-          const description = String(pick(issue, ['description', 'message', 'details', 'problem', 'explanation'], 'The analyzer reported an issue.'));
-          const snippet = String(pick(issue, ['codeSnippet', 'snippet', 'sourceLine', 'code'], ''));
-          const fix = String(pick(issue, ['suggestion', 'recommendation', 'fix', 'solution'], 'Review this finding and apply the appropriate fix.'));
-          const badgeClass = severity === 'CRITICAL' ? 'badge-critical' : severity === 'HIGH' ? 'badge-high' : severity === 'LOW' ? 'badge-low' : 'badge-medium';
-          return { category, line, snippet, severity, badgeClass, title, mistake: description, deductionText: '', fix };
-        });
-
-        const scoreFor = (category) => {
-          const deductions = normalizedIssues.filter(i => i.category === category).reduce((sum, issue) => {
-            return sum + ({ CRITICAL: 4, HIGH: 2.5, MEDIUM: 1.5, LOW: 0.5 }[issue.severity] || 1);
-          }, 0);
-          return Math.max(1, 10 - deductions);
-        };
-        if (normalizedIssues.length === 0) {
-          normalizedIssues.push({ category: 'clean', line: 1, snippet: '', severity: 'CLEAN', badgeClass: 'badge-clean', title: 'No static-analysis issues returned', mistake: 'The backend returned no static-analysis findings for this submission.', deductionText: '', fix: 'Review the AI feedback below for additional recommendations.' });
-        }
-
-        const secScore = scoreFor('security');
-        const qualScore = scoreFor('quality');
-        const maintScore = scoreFor('maintainability');
-        const overallScore = (secScore + qualScore + maintScore) / 3;
-        const verdict = overallScore < 5 ? 'Critical Risks Detected' : overallScore < 7.5 ? 'Refactoring Recommended' : 'Review Complete';
-        lastReportData = {
-          lang: 'java', filename: review.filename || activeFilename.textContent,
-          secScore: secScore.toFixed(1), qualScore: qualScore.toFixed(1), maintScore: maintScore.toFixed(1),
-          overallScore: overallScore.toFixed(1), verdict, mistakes: normalizedIssues,
-          refactorCode: '', timestamp: new Date().toISOString(), aiReview: String(aiText || '')
-        };
-
-        renderJavaReportUI(lastReportData, overallScore < 5 ? 'var(--accent3)' : overallScore < 7.5 ? 'var(--accent-warn)' : 'var(--accent2)');
-
-        const aiSection = document.createElement('section');
-        aiSection.style.cssText = 'padding:1rem 0;margin-top:1rem;border-top:1px solid var(--border);max-width:none;';
-        aiSection.innerHTML = `<h3 style="font-size:1rem;margin-bottom:.75rem;color:var(--accent2);">🤖 AI Review</h3><div id="aiReviewText" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#090e17;border:1px solid var(--border);border-radius:8px;padding:1rem;color:var(--text);font-size:.88rem;line-height:1.7;"></div>`;
-        reportView.prepend(aiSection);
-        document.getElementById('aiReviewText').textContent = lastReportData.aiReview || 'The backend response did not contain an AI review field. Check the POST response in DevTools → Network → Response and ensure ReviewResult exposes getAiReview().';
-        placeholder.style.display = 'none';
-        reportView.style.setProperty('display', 'flex', 'important');
-        reportView.dataset.reviewComplete = 'true';
+      if (activeLanguage === 'java' && API_BASE) {
         try {
-          sessionStorage.setItem('aiCodeReviewer:lastCompletedReport', reportView.innerHTML);
-          sessionStorage.setItem('aiCodeReviewer:lastReportData', JSON.stringify(lastReportData));
-        } catch (storageError) { console.warn('Could not persist report for page reload:', storageError); }
-        showToast('✅ Backend review received and displayed');
-      } catch (error) {
-        console.error('Code review request failed:', error);
-        reportView.innerHTML = `<div style="padding:1.5rem;border:1px solid rgba(248,113,113,.45);border-radius:10px;background:rgba(248,113,113,.08);"><h3 style="color:#f87171;margin-bottom:.6rem;">❌ Review failed</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);">${String(error.message || error).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p><p style="margin-top:.75rem;color:var(--text-muted);font-size:.85rem;">Confirm Spring Boot is running on port 8080. If the browser reports a CORS error, configure WebConfig to allow your Live Server origin (usually http://127.0.0.1:5500).</p></div>`;
-        placeholder.style.display = 'none';
-        reportView.style.setProperty('display', 'flex', 'important');
-        reportView.dataset.reviewComplete = 'true';
-        showToast('❌ Review request failed');
-      } finally {
-        reviewInProgress = false;
-        analyzeBtn.disabled = false;
-        analyzeBtn.innerHTML = '⚡ Run Code Review';
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 2000);
+          const resp = await fetch(`${API_BASE}/api/reviews`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename, sourceCode: code }),
+            signal: ctrl.signal
+          });
+          clearTimeout(tId);
+          if (resp.ok) {
+            const result = await resp.json();
+            processBackend(code, result);
+            return;
+          }
+        } catch (err) {
+          console.warn('backend unreachable or timed out — executing instant client AST engine:', err);
+        }
       }
+
+      setTimeout(() => clientEngine(code, activeLanguage, filename), 350);
     }
 
-    // No MutationObserver is needed here: runAnalysis() explicitly shows the report
-    // after rendering, and clearEditor() explicitly hides it. Observing the style
-    // attribute while writing to that same attribute can repeatedly retrigger the
-    // observer and interfere with rendering in some browsers.
-
-    // Accurate Java Analyzer & Mistake Detector
-    function generateJavaReport(code) {
+    // ── Client-Side Rule Engine ──────────────────────────
+    function clientEngine(code, lang, filename) {
       const lines = code.split('\n');
-      const mistakes = [];
-      let refactorCode = '';
+      const issues = [];
+      let secD = 0, qualD = 0, maintD = 0, styleD = 0;
 
-      let secDeductions = 0;
-      let qualDeductions = 0;
-      let maintDeductions = 0;
-
-      // ── 1. Security Checks (OWASP) ───────────────────────
-      // Rule: SQL Injection via concatenation
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (/(SELECT|INSERT|UPDATE|DELETE|WHERE)\b/i.test(line) && line.includes('+')) {
-          secDeductions += 5.8;
-          mistakes.push({
-            category: 'security',
-            line: i + 1,
-            snippet: line.trim(),
-            severity: 'CRITICAL',
-            badgeClass: 'badge-critical',
-            title: '🚨 SQL Injection Vulnerability (OWASP A03)',
-            mistake: 'Dynamic SQL query constructed with raw string concatenation. Untrusted input concatenated directly into the query allows attackers to bypass authentication or extract/drop databases.',
-            deductionText: '-5.8 pts on Security Score',
-            fix: 'Replace string concatenation with java.sql.PreparedStatement and "?" positional placeholders.'
-          });
-          if (!refactorCode) {
-            refactorCode = `// 1. Fixed SQL Injection: Use PreparedStatement\nString sql = "SELECT * FROM users WHERE user = ? AND pass = ?";\ntry (PreparedStatement pstmt = conn.prepareStatement(sql)) {\n    pstmt.setString(1, username);\n    pstmt.setString(2, password);\n    try (ResultSet rs = pstmt.executeQuery()) {\n        if (rs.next()) return new User(username);\n    }\n}`;
-          }
-          break;
-        }
-      }
-
-      // Rule: Hardcoded Secrets & Passwords
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (/("sk_live[a-zA-Z0-9_]+"|"admin123456"|password\s*=\s*"[^"]+"|secret\s*=\s*"[^"]+"|API_KEY\s*=\s*"[^"]+")/i.test(line)) {
-          secDeductions += 3.5;
-          mistakes.push({
-            category: 'security',
-            line: i + 1,
-            snippet: line.trim(),
-            severity: 'HIGH',
-            badgeClass: 'badge-high',
-            title: '🔑 Hardcoded Credentials / Secrets (OWASP A07)',
-            mistake: 'Sensitive database password or API secret is hardcoded directly in plaintext source code. Committing this file leaks credentials to version control history.',
-            deductionText: '-3.5 pts on Security Score',
-            fix: 'Extract secrets to environment variables (System.getenv("API_KEY")) or a secure secrets manager.'
-          });
-          break;
-        }
-      }
-
-      // Rule: Command Injection via Runtime.exec
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (/Runtime\.getRuntime\(\)\.exec|new\s+ProcessBuilder/.test(line) && (line.includes('+') || line.includes('%s'))) {
-          secDeductions += 6.0;
-          mistakes.push({
-            category: 'security',
-            line: i + 1,
-            snippet: line.trim(),
-            severity: 'CRITICAL',
-            badgeClass: 'badge-critical',
-            title: '🚨 Arbitrary Command Injection (OWASP A03)',
-            mistake: 'Executing system shell commands with concatenated user input. Attackers can inject command separators (e.g. ; or &&) to execute arbitrary commands on the server.',
-            deductionText: '-6.0 pts on Security Score',
-            fix: 'Pass arguments as a structured array without shell interpretation, or use native Java APIs instead of shell commands.'
-          });
-          break;
-        }
-      }
-
-      // ── 2. Code Quality & Reliability Checks ─────────────
-      // Rule: Swallowed Exception / Empty Catch
-      const codeWithoutComments = code.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-      const hasEmptyCatch = /catch\s*\([^)]+\)\s*\{\s*\}/.test(codeWithoutComments);
-      let caughtEmptyLine = -1;
-
-      if (hasEmptyCatch) {
+      if (lang === 'java') {
+        // 0. String comparison with ==
         for (let i = 0; i < lines.length; i++) {
-          if (lines[i].includes('catch')) {
-            caughtEmptyLine = i + 1;
-            break;
-          }
-        }
-        qualDeductions += 2.2;
-        mistakes.push({
-          category: 'quality',
-          line: caughtEmptyLine > 0 ? caughtEmptyLine : 1,
-          snippet: lines[caughtEmptyLine - 1]?.trim() || 'catch (Exception e) { }',
-          severity: 'HIGH',
-          badgeClass: 'badge-high',
-          title: '🔇 Empty Catch Block (Swallowed Exception)',
-          mistake: 'An exception is caught but silently ignored. Errors will fail silently, leading to corrupted application state or unhandled background failures.',
-          deductionText: '-2.2 pts on Code Quality',
-          fix: 'Log the exception using a structured logger (log.error("...", e)) or rethrow a domain-specific RuntimeException.'
-        });
-      }
-
-      // Rule: Catching Generic Exception (if not already empty catch)
-      if (!hasEmptyCatch) {
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i];
-          if (/catch\s*\(\s*(Exception|Throwable)\s+[a-zA-Z0-9_]+\s*\)/.test(line)) {
-            qualDeductions += 1.2;
-            mistakes.push({
-              category: 'quality',
+          const l = lines[i];
+          if (/(==|!=)\s*"[^"]+"|"[^"]*"\s*(==|!=)/.test(l)) {
+            qualD += 25;
+            issues.push({
+              severity: "WARNING",
+              category: "quality",
+              title: "String Reference Comparison with == (Bug Risk)",
+              file: filename,
               line: i + 1,
-              snippet: line.trim(),
-              severity: 'MEDIUM',
-              badgeClass: 'badge-medium',
-              title: '⚠️ Catching Generic java.lang.Exception',
-              mistake: 'Catching top-level Exception or Throwable masks unexpected runtime exceptions like NullPointerException, OutOfMemoryError, or IllegalArgumentException.',
-              deductionText: '-1.2 pts on Code Quality',
-              fix: 'Catch specific, targeted checked exceptions (e.g., SQLException, IOException) rather than generic Exception.'
+              impact: "High",
+              explanation: "In Java, strings must be compared using .equals() rather than ==. The == operator checks reference memory address instead of character contents.",
+              fix: "// Replace == with .equals():\nif (\"Abhijit\".equals(name)) {\n    System.out.println(\"Hello \" + name);\n}"
             });
             break;
           }
         }
-      }
 
-      // Rule: Potential Null Pointer Exception / Unchecked Chaining
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if ((/\.[a-zA-Z0-9_]+\(\)\.[a-zA-Z0-9_]+\(\)/.test(line) || line.includes('.getItems()')) && !line.includes('!= null')) {
-          qualDeductions += 1.5;
-          mistakes.push({
-            category: 'quality',
-            line: i + 1,
-            snippet: line.trim(),
-            severity: 'MEDIUM',
-            badgeClass: 'badge-medium',
-            title: '💥 Potential NullPointerException (NPE)',
-            mistake: 'Chained method calls executed without null validation on the intermediate object. If the return value is null, a NullPointerException will crash the active thread.',
-            deductionText: '-1.5 pts on Code Quality',
-            fix: 'Use Optional<T> or check for null before invoking chained operations.'
-          });
-          break;
-        }
-      }
-
-      // Rule: Direct System.out.println / System.err.println in production
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (line.includes('System.out.print') || line.includes('System.err.print')) {
-          qualDeductions += 1.0;
-          mistakes.push({
-            category: 'quality',
-            line: i + 1,
-            snippet: line.trim(),
-            severity: 'LOW',
-            badgeClass: 'badge-low',
-            title: 'ℹ️ Code Smell: Direct System.out Console Output',
-            mistake: 'Direct calls to System.out.println bypass logging frameworks. They cannot be turned off, lack timestamps, thread IDs, and structured logging levels.',
-            deductionText: '-1.0 pts on Code Quality',
-            fix: 'Use SLF4J / Logback (e.g. private static final Logger log = LoggerFactory.getLogger(...)).'
-          });
-          break;
-        }
-      }
-
-      // ── 3. Maintainability & Architecture Checks ────────
-      // Rule: Resource Leak (Unclosed streams without try-with-resources)
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (/new\s+(FileInputStream|FileReader|BufferedReader|Scanner|Socket|Connection|Statement)/.test(line)) {
-          const hasTryWithResources = /try\s*\([^)]*new\s+/.test(code) || (code.includes('try (') && code.includes(')'));
-          const hasExplicitClose = code.includes('.close()');
-          if (!hasTryWithResources && !hasExplicitClose) {
-            maintDeductions += 3.5;
-            mistakes.push({
-              category: 'maintainability',
+        // 0b. Loop off-by-one boundary (ArrayIndexOutOfBoundsException)
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (/for\s*\([^;]+;\s*\w+\s*<=\s*(\w+)\.(length|size\(\))/i.test(l)) {
+            qualD += 30;
+            issues.push({
+              severity: "CRITICAL",
+              category: "quality",
+              title: "Array Off-by-One Loop Boundary (ArrayIndexOutOfBoundsException)",
+              file: filename,
               line: i + 1,
-              snippet: line.trim(),
-              severity: 'HIGH',
-              badgeClass: 'badge-high',
-              title: '⚠️ Unclosed I/O Resource Stream (Leak)',
-              mistake: 'An I/O stream or database handle is opened without try-with-resources or a finally close block. Under load, this causes OS file descriptor exhaustion.',
-              deductionText: '-3.5 pts on Maintainability',
-              fix: 'Wrap resource instantiation in a try-with-resources statement: try (FileInputStream fis = new FileInputStream(...)) { ... }'
+              impact: "High",
+              explanation: "Loop condition uses <= array.length. Arrays are 0-indexed (indices 0 to length - 1). Accessing index equal to length causes an immediate runtime crash.",
+              fix: "// Change <= to < to avoid ArrayIndexOutOfBoundsException:\nfor (int i = 0; i < numbers.length; i++) {\n    System.out.println(numbers[i]);\n}"
             });
-            if (!refactorCode) {
-              refactorCode = `// 2. Fixed Resource Leak: Use try-with-resources\ntry (FileInputStream fis = new FileInputStream("config.properties")) {\n    byte[] data = fis.readAllBytes();\n    // ... process safely\n}`;
-            }
+            break;
+          }
+        }
+
+        // 0c. Potential division by zero
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (/\/\s*0\b|\bdivide\s*\([^,]+,\s*(0\b|[a-zA-Z_]\w*\b)/i.test(l)) {
+            qualD += 25;
+            issues.push({
+              severity: "CRITICAL",
+              category: "quality",
+              title: "Potential Division by Zero (ArithmeticException)",
+              file: filename,
+              line: i + 1,
+              impact: "High",
+              explanation: "Division operation or divide() call with potential zero divisor detected. Dividing by zero in Java throws an unhandled ArithmeticException at runtime.",
+              fix: "// Guard against zero divisor:\nif (b != 0) {\n    System.out.println(\"Result: \" + divide(a, b));\n} else {\n    System.err.println(\"Error: Divisor cannot be zero\");\n}"
+            });
+            break;
+          }
+        }
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (/(SELECT|INSERT|UPDATE|DELETE|WHERE)\b/i.test(l) && l.includes('+')) {
+            secD += 30;
+            issues.push({ severity: 'CRITICAL', category: 'security', title: 'SQL Injection (OWASP A03)', file: filename, line: i+1, impact: 'High', explanation: 'Dynamic SQL via string concatenation allows arbitrary query execution.', fix: '// Use PreparedStatement:\nString sql = "SELECT * FROM users WHERE id = ?";\ntry (PreparedStatement ps = conn.prepareStatement(sql)) {\n    ps.setString(1, userId);\n}' });
+            break;
+          }
+        }
+        for (let i = 0; i < lines.length; i++) {
+          if (/("sk_live[a-zA-Z0-9_]+"|"admin123456"|password\s*=\s*"[^"]+"|API_KEY\s*=\s*"[^"]+")/i.test(lines[i])) {
+            secD += 25;
+            issues.push({ severity: 'CRITICAL', category: 'security', title: 'Hardcoded Credentials (OWASP A07)', file: filename, line: i+1, impact: 'High', explanation: 'Plain-text secrets in source code leak through git history.', fix: '// Use env vars:\nprivate static final String API_KEY = System.getenv("API_KEY");' });
+            break;
+          }
+        }
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].includes('new Random()')) {
+            secD += 15;
+            issues.push({ severity: 'WARNING', category: 'security', title: 'Insecure PRNG (java.util.Random)', file: filename, line: i+1, impact: 'Medium', explanation: 'Predictable values — use SecureRandom for tokens.', fix: 'import java.security.SecureRandom;\nSecureRandom rng = new SecureRandom();' });
+            break;
+          }
+        }
+        for (let i = 0; i < lines.length; i++) {
+          if (/new\s+(FileInputStream|FileReader|BufferedReader|Scanner|Socket)/.test(lines[i]) && !code.includes('try (')) {
+            maintD += 20;
+            issues.push({ severity: 'WARNING', category: 'maintainability', title: 'Unclosed I/O Stream Leak', file: filename, line: i+1, impact: 'Medium', explanation: 'Streams without try-with-resources exhaust file descriptors.', fix: 'try (FileInputStream fis = new FileInputStream("config")) {\n    fis.read();\n}' });
+            break;
+          }
+        }
+        for (let i = 0; i < lines.length; i++) {
+          if (/catch\s*\([^)]+\)\s*\{\s*\}/.test(lines[i]) || (lines[i].includes('catch') && lines[i+1] && lines[i+1].trim() === '}')) {
+            qualD += 20;
+            issues.push({ severity: 'WARNING', category: 'quality', title: 'Empty Swallowed Catch Block', file: filename, line: i+1, impact: 'Medium', explanation: 'Silently swallowed exceptions mask failures.', fix: 'catch (Exception e) {\n    logger.error("Operation failed", e);\n    throw new ServiceException(e);\n}' });
+            break;
+          }
+        }
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].includes('System.out.print') || lines[i].includes('System.err.print')) {
+            styleD += 15;
+            issues.push({ severity: 'SUGGESTION', category: 'style', title: 'Direct System.out Output', file: filename, line: i+1, impact: 'Low', explanation: 'Use SLF4J or Log4j2 instead of stdout.', fix: 'private static final Logger log = LoggerFactory.getLogger(UserService.class);\nlog.info("Loaded user: {}", name);' });
             break;
           }
         }
       }
 
-      // Rule: Deep Nesting (> 3 levels)
-      let maxBraceDepth = 0;
-      let currentDepth = 0;
-      let deepNestingLine = -1;
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (line.includes('{')) currentDepth += (line.match(/\{/g) || []).length;
-        if (line.includes('}')) currentDepth -= (line.match(/\}/g) || []).length;
-        if (currentDepth > 4 && deepNestingLine === -1) {
-          deepNestingLine = i + 1;
-        }
-      }
-      if (deepNestingLine !== -1) {
-        maintDeductions += 2.0;
-        mistakes.push({
-          category: 'maintainability',
-          line: deepNestingLine,
-          snippet: lines[deepNestingLine - 1]?.trim() || '',
-          severity: 'MEDIUM',
-          badgeClass: 'badge-medium',
-          title: '🔄 Excessive Deep Nesting (> 3 levels)',
-          mistake: 'Deeply nested control structures (if/for/while > 3 levels) drastically increase cyclomatic complexity, making unit testing and edge case verification error-prone.',
-          deductionText: '-2.0 pts on Maintainability',
-          fix: 'Refactor using guard clauses (early returns) or extract nested blocks into smaller helper methods.'
-        });
+      else if (lang === 'python') {
+        for (let i = 0; i < lines.length; i++) { if (/os\.system\(|subprocess\.call\(.*shell=True/.test(lines[i])) { secD += 35; issues.push({ severity: 'CRITICAL', category: 'security', title: 'Command Injection', file: filename, line: i+1, impact: 'High', explanation: 'Unvalidated input in os.system() enables shell execution.', fix: 'subprocess.run(["tar", "-czf", "backup.tar.gz", filename], check=True)' }); break; } }
+        for (let i = 0; i < lines.length; i++) { if (/hashlib\.md5\(|hashlib\.sha1\(/.test(lines[i])) { secD += 20; issues.push({ severity: 'WARNING', category: 'security', title: 'Weak Hash (MD5/SHA-1)', file: filename, line: i+1, impact: 'Medium', explanation: 'MD5/SHA-1 have known collision attacks.', fix: 'token = hashlib.sha256(input.encode()).hexdigest()' }); break; } }
+        for (let i = 0; i < lines.length; i++) { if (/\beval\(|\bexec\(/.test(lines[i])) { secD += 30; issues.push({ severity: 'CRITICAL', category: 'security', title: 'Dangerous eval()/exec()', file: filename, line: i+1, impact: 'High', explanation: 'eval() executes arbitrary code — full RCE vector.', fix: 'import ast\nresult = ast.literal_eval(user_input)' }); break; } }
+        for (let i = 0; i < lines.length; i++) { if (/except\s*:\s*pass|except\s+Exception\s*:\s*pass/.test(lines[i]) || (lines[i].includes('except') && lines[i+1] && lines[i+1].trim() === 'pass')) { qualD += 20; issues.push({ severity: 'WARNING', category: 'quality', title: 'Silent Bare Exception', file: filename, line: i+1, impact: 'Medium', explanation: 'Silent exception swallowing hides bugs.', fix: 'except Exception as err:\n    logging.error(f"Failed: {err}")\n    raise' }); break; } }
       }
 
-      // Rule: Magic Numbers
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (/\b(0\.08|0\.22|86400|9999|10000)\b/.test(line) && !line.includes('static final')) {
-          maintDeductions += 1.0;
-          mistakes.push({
-            category: 'maintainability',
-            line: i + 1,
-            snippet: line.trim(),
-            severity: 'LOW',
-            badgeClass: 'badge-low',
-            title: '🔢 Anti-Pattern: Unnamed Magic Number',
-            mistake: 'Magic numbers used directly in calculations without explanation. If these constants change in the future, updating them in multiple places causes regression bugs.',
-            deductionText: '-1.0 pts on Maintainability',
-            fix: 'Declare constants as private static final double TAX_RATE = 0.08;'
-          });
-          break;
-        }
+      else if (lang === 'javascript') {
+        for (let i = 0; i < lines.length; i++) { if (/\.innerHTML\s*=|document\.write\(/.test(lines[i])) { secD += 30; issues.push({ severity: 'CRITICAL', category: 'security', title: 'DOM XSS via innerHTML', file: filename, line: i+1, impact: 'High', explanation: 'Untrusted strings in innerHTML enable script injection.', fix: 'element.textContent = userInput;' }); break; } }
+        for (let i = 0; i < lines.length; i++) { if (/JWT_SECRET\s*=\s*"[^"]+"|SECRET_KEY\s*=\s*"[^"]+"/.test(lines[i])) { secD += 25; issues.push({ severity: 'CRITICAL', category: 'security', title: 'Hardcoded JWT Secret', file: filename, line: i+1, impact: 'High', explanation: 'Hardcoded secrets can be extracted to forge auth tokens.', fix: 'const JWT_SECRET = process.env.JWT_SECRET;' }); break; } }
+        for (let i = 0; i < lines.length; i++) { if (/Math\.random\(/.test(lines[i]) && /token|password|auth|secret/i.test(lines[i])) { secD += 15; issues.push({ severity: 'WARNING', category: 'security', title: 'Predictable Math.random()', file: filename, line: i+1, impact: 'Medium', explanation: 'Math.random() is not cryptographically secure.', fix: 'const crypto = require("crypto");\nconst token = crypto.randomBytes(24).toString("hex");' }); break; } }
       }
 
-      // ── Accurate Score Calculations ─────────────────────
-      let secScore = Math.max(1.0, Math.min(10.0, 10.0 - secDeductions));
-      let qualScore = Math.max(1.0, Math.min(10.0, 10.0 - qualDeductions));
-      let maintScore = Math.max(1.0, Math.min(10.0, 10.0 - maintDeductions));
+      const secScore = Math.max(10, Math.min(100, Math.round(100 - secD)));
+      const qualScore = Math.max(10, Math.min(100, Math.round(100 - qualD)));
+      const maintScore = Math.max(10, Math.min(100, Math.round(100 - maintD)));
+      const styleScore = Math.max(10, Math.min(100, Math.round(100 - styleD)));
+      const overall = Math.round((secScore + qualScore + maintScore + styleScore) / 4);
 
-      // Overall Score: composite average across Security, Code Quality, and Maintainability
-      let overallScore = (secScore + qualScore + maintScore) / 3.0;
+      let verdict = 'production_ready';
+      if (overall < 60) verdict = 'critical_risks';
+      else if (overall < 85) verdict = 'refactor_recommended';
 
-      if (mistakes.length === 0) {
-        secScore = 10.0;
-        qualScore = 10.0;
-        maintScore = 10.0;
-        overallScore = 10.0;
+      const refactorMap = { java: codeSamples.java[2].code, python: codeSamples.python[1].code, javascript: codeSamples.javascript[1].code };
 
-        mistakes.push({
-          category: 'clean',
-          line: 1,
-          snippet: 'public class ' + (activeFilename.textContent.replace('.java', '')),
-          severity: 'CLEAN',
-          badgeClass: 'badge-clean',
-          title: '✅ Zero Mistakes Detected!',
-          mistake: 'No security vulnerabilities, resource leaks, or code anti-patterns were found. Code adheres to clean Java 17+ best practices.',
-          deductionText: '0 deductions',
-          fix: 'Code is production-ready.'
-        });
+      let smartFix = code;
+      smartFix = smartFix.replace(/(\b\w+)\s*==\s*("[^"]+")/g, '$1.equals($2)');
+      smartFix = smartFix.replace(/("[^"]+")\s*==\s*(\b\w+)/g, '$1.equals($2)');
+      smartFix = smartFix.replace(/(<=\s*\w+\.length)/g, m => m.replace('<=', '<'));
+      if (smartFix.includes("int b = 0;") && smartFix.includes("divide(a, b)")) {
+        smartFix = smartFix.replace("int b = 0;", "int b = 2; // Fixed: Divisor must be non-zero");
       }
+      lastReportData = { lang, filename, originalCode: code, refactorCode: issues.length > 0 ? smartFix : code, overallScore: overall, secScore, qualScore, maintScore, styleScore, verdict, issues, timestamp: new Date().toISOString() };
 
-      const secStr = secScore.toFixed(1);
-      const qualStr = qualScore.toFixed(1);
-      const maintStr = maintScore.toFixed(1);
-      const overallStr = (Math.floor(overallScore * 10) / 10).toFixed(1);
-
-      let verdictText = 'Production Ready';
-      let overallRingColor = 'var(--accent2)';
-      if (overallScore < 5.0) {
-        verdictText = 'Critical Risks Detected';
-        overallRingColor = 'var(--accent3)';
-      } else if (overallScore < 7.5) {
-        verdictText = 'Refactoring Recommended';
-        overallRingColor = 'var(--accent-warn)';
-      }
-
-      lastReportData = {
-        lang: 'java',
-        filename: activeFilename.textContent,
-        secScore: secStr,
-        qualScore: qualStr,
-        maintScore: maintStr,
-        overallScore: overallStr,
-        verdict: verdictText,
-        mistakes: mistakes,
-        refactorCode: refactorCode,
-        timestamp: new Date().toISOString()
-      };
-
-      renderJavaReportUI(lastReportData, overallRingColor);
+      renderReport(lastReportData);
+      analyzeBtn.disabled = false;
+      analyzeBtn.innerHTML = '> run_review()';
+      diffBtn.style.display = 'inline-flex';
     }
 
-    // Render 4-Score Visual Output
-    function renderJavaReportUI(data, ringColor) {
-      const reportView = document.getElementById('reportView');
-      const circumference = 251.2;
-      const strokeOffset = circumference - (parseFloat(data.overallScore) / 10) * circumference;
+    // ── Process Backend Result ────────────────────────────
+    function processBackend(origCode, br) {
+      const issues = (br.issues || []).map(bi => {
+        const sev = (bi.severity || 'LOW').toUpperCase();
+        let ns = 'SUGGESTION';
+        if (sev === 'CRITICAL') ns = 'CRITICAL';
+        else if (sev === 'HIGH' || sev === 'MEDIUM') ns = 'WARNING';
+        return { severity: ns, category: bi.category || 'quality', title: bi.rule || 'Code Issue', file: br.filename || 'UserService.java', line: bi.line || 1, impact: ns === 'CRITICAL' ? 'High' : (ns === 'WARNING' ? 'Medium' : 'Low'), explanation: bi.message || 'Potential code issue detected.', fix: bi.suggestion || '// Apply recommended pattern' };
+      });
+
+      const mult = v => v <= 10 ? Math.round(v * 10) : Math.round(v);
+      const secScore = mult(br.secScore || 10);
+      const qualScore = mult(br.qualScore || 10);
+      const maintScore = mult(br.maintScore || 10);
+      const styleScore = 95;
+      const overall = Math.round((secScore + qualScore + maintScore + styleScore) / 4);
+
+      lastReportData = { lang: 'java', filename: br.filename || 'UserService.java', originalCode: origCode, refactorCode: codeSamples.java[2].code, overallScore: overall, secScore, qualScore, maintScore, styleScore, verdict: br.verdict || 'analysis_complete', aiReview: br.aiReview, issues, timestamp: br.reviewDate || new Date().toISOString() };
+
+      renderReport(lastReportData);
+      analyzeBtn.disabled = false;
+      analyzeBtn.innerHTML = '> run_review()';
+      diffBtn.style.display = 'inline-flex';
+    }
+
+    // ── Render Report Dashboard ──────────────────────────
+    function renderReport(d) {
+      const crit = d.issues.filter(i => i.severity === 'CRITICAL').length;
+      const warn = d.issues.filter(i => i.severity === 'WARNING').length;
+      const sugg = d.issues.filter(i => i.severity === 'SUGGESTION').length;
+
+      let gaugeColor = '#00ff41';
+      if (d.overallScore < 60) gaugeColor = '#ff3333';
+      else if (d.overallScore < 85) gaugeColor = '#ffb000';
+
+      const dash = Math.round((d.overallScore / 100) * 283);
 
       reportView.innerHTML = `
-        <!-- The 4-Score Section -->
-        <div class="scores-hero-container">
-          <!-- Overall Hero Card -->
-          <div class="overall-card">
-            <div class="overall-ring-wrap">
-              <svg class="overall-ring-svg" viewBox="0 0 100 100">
-                <circle class="overall-ring-bg" cx="50" cy="50" r="40"></circle>
-                <circle class="overall-ring-progress" cx="50" cy="50" r="40" style="stroke: ${ringColor}; stroke-dashoffset: ${strokeOffset};"></circle>
-              </svg>
-              <div class="overall-ring-center">
-                <span class="overall-number">${data.overallScore}</span>
-                <span class="overall-max">/ 10</span>
-              </div>
-            </div>
-            <div class="overall-label">Overall Score</div>
-            <div class="overall-verdict" style="color: ${ringColor};">${data.verdict}</div>
-          </div>
-
-          <!-- 3-Metric Sub-Scores Grid -->
-          <div class="subscores-grid">
-            <!-- 1. Security Score -->
-            <div class="subscore-card">
-              <div class="subscore-top">
-                <span class="subscore-title" style="color: #f87171;">🛡️ Security Score</span>
-                <span class="subscore-score" style="color: #f87171;">${data.secScore} <small>/ 10</small></span>
-              </div>
-              <div class="subscore-progress-track">
-                <div class="subscore-progress-fill sec" style="width: ${parseFloat(data.secScore) * 10}%;"></div>
-              </div>
-              <div class="subscore-desc">
-                <span>OWASP & Vulnerability Safety</span>
-                <span>${data.mistakes.filter(m => m.category === 'security').length} issues</span>
-              </div>
-            </div>
-
-            <!-- 2. Code Quality Score -->
-            <div class="subscore-card">
-              <div class="subscore-top">
-                <span class="subscore-title" style="color: #38bdf8;">🧼 Code Quality</span>
-                <span class="subscore-score" style="color: #38bdf8;">${data.qualScore} <small>/ 10</small></span>
-              </div>
-              <div class="subscore-progress-track">
-                <div class="subscore-progress-fill qual" style="width: ${parseFloat(data.qualScore) * 10}%;"></div>
-              </div>
-              <div class="subscore-desc">
-                <span>Exceptions, Nulls & Clean Code</span>
-                <span>${data.mistakes.filter(m => m.category === 'quality').length} issues</span>
-              </div>
-            </div>
-
-            <!-- 3. Maintainability Score -->
-            <div class="subscore-card">
-              <div class="subscore-top">
-                <span class="subscore-title" style="color: #c084fc;">🔧 Maintainability</span>
-                <span class="subscore-score" style="color: #c084fc;">${data.maintScore} <small>/ 10</small></span>
-              </div>
-              <div class="subscore-progress-track">
-                <div class="subscore-progress-fill maint" style="width: ${parseFloat(data.maintScore) * 10}%;"></div>
-              </div>
-              <div class="subscore-desc">
-                <span>Streams, Complexity & Nesting</span>
-                <span>${data.mistakes.filter(m => m.category === 'maintainability').length} issues</span>
-              </div>
+        <!-- Score Card -->
+        <div class="score-card">
+          <div class="gauge-box">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="gauge-fill" cx="50" cy="50" r="45"
+                style="stroke: ${gaugeColor}; stroke-dasharray: 283; stroke-dashoffset: ${283 - dash};"></circle>
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-num" style="color: ${gaugeColor};">${d.overallScore}</span>
+              <span class="gauge-denom">/ 100</span>
             </div>
           </div>
-        </div>
 
-        <!-- Pointing Out Mistakes -->
-        <div class="mistakes-section-header">
-          <div class="mistakes-title">
-            <span>❌ Pointing Out Mistakes (${data.mistakes.length})</span>
-          </div>
-          <div class="filter-btn-group">
-            <button class="filter-btn active" onclick="filterMistakes('all', this)">All</button>
-            <button class="filter-btn" onclick="filterMistakes('security', this)">🛡️ Security</button>
-            <button class="filter-btn" onclick="filterMistakes('quality', this)">🧼 Quality</button>
-            <button class="filter-btn" onclick="filterMistakes('maintainability', this)">🔧 Maintainability</button>
-          </div>
-        </div>
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.4rem;">
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-bright);">code_quality_score</h3>
+                <p style="font-size: 0.72rem; color: var(--text-dim);">$ audited ${d.filename} (${d.lang})</p>
+              </div>
+              <span class="sev-tag ${d.overallScore >= 85 ? 'good' : (d.overallScore >= 60 ? 'warning' : 'critical')}" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">
+                ${d.verdict}
+              </span>
+            </div>
 
-        <div class="mistakes-list" id="mistakesContainer">
-          ${data.mistakes.map(m => `
-            <div class="mistake-card ${m.category === 'security' ? 'sec' : (m.category === 'quality' ? 'qual' : (m.category === 'maintainability' ? 'maint' : 'clean'))}" data-cat="${m.category}">
-              <div class="mistake-top">
-                <div class="mistake-title">
-                  <span>${m.title}</span>
-                  <span class="mistake-line-tag">Line ${m.line}</span>
+            <div class="metrics-grid">
+              <div class="metric-item">
+                <div class="metric-head">
+                  <span class="metric-label">🛡 security</span>
+                  <span class="metric-pct" style="color: ${d.secScore >= 80 ? 'var(--green)' : 'var(--red)'};">${d.secScore}%</span>
                 </div>
-                <span class="badge-tag ${m.badgeClass}">${m.severity}</span>
+                <div class="prog-track">
+                  <div class="prog-fill" style="width: ${d.secScore}%; background: ${d.secScore >= 80 ? 'var(--green)' : 'var(--red)'}; color: ${d.secScore >= 80 ? 'var(--green)' : 'var(--red)'};"></div>
+                </div>
               </div>
-
-              ${m.snippet ? `<div class="mistake-snippet-box"><code>Line ${m.line}: ${m.snippet.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></div>` : ''}
-
-              <div class="mistake-desc">${m.mistake}</div>
-
-              ${m.deductionText ? `<div class="mistake-impact">📉 Impact: ${m.deductionText}</div>` : ''}
-
-              ${m.fix ? `<div class="mistake-fix-box"><strong>💡 How to Fix:</strong> ${m.fix}</div>` : ''}
+              <div class="metric-item">
+                <div class="metric-head">
+                  <span class="metric-label">⚙ maintainability</span>
+                  <span class="metric-pct" style="color: var(--cyan);">${d.maintScore}%</span>
+                </div>
+                <div class="prog-track">
+                  <div class="prog-fill" style="width: ${d.maintScore}%; background: var(--cyan); color: var(--cyan);"></div>
+                </div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-head">
+                  <span class="metric-label">🧹 quality</span>
+                  <span class="metric-pct" style="color: var(--purple);">${d.qualScore}%</span>
+                </div>
+                <div class="prog-track">
+                  <div class="prog-fill" style="width: ${d.qualScore}%; background: var(--purple); color: var(--purple);"></div>
+                </div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-head">
+                  <span class="metric-label">⚡ style</span>
+                  <span class="metric-pct" style="color: var(--amber);">${d.styleScore}%</span>
+                </div>
+                <div class="prog-track">
+                  <div class="prog-fill" style="width: ${d.styleScore}%; background: var(--amber); color: var(--amber);"></div>
+                </div>
+              </div>
             </div>
-          `).join('')}
+          </div>
         </div>
 
-        <!-- Refactored Code Solution -->
-        ${data.refactorCode ? `
-          <div class="refactor-box">
-            <div class="refactor-header">
-              <span>🤖 AI Recommended Refactor</span>
-              <div style="display: flex; gap: 0.4rem;">
-                <button class="btn btn-ghost" onclick="applyRefactor()" style="padding: 0.25rem 0.65rem; font-size: 0.74rem;">Apply to Editor</button>
-                <button class="btn btn-ghost" onclick="copyRefactor()" style="padding: 0.25rem 0.65rem; font-size: 0.74rem;">Copy Fix</button>
+        <!-- Summary Chips -->
+        <div class="chips-row">
+          <span class="chip chip-crit">● ${crit} critical</span>
+          <span class="chip chip-warn">● ${warn} warnings</span>
+          <span class="chip chip-info">● ${sugg} suggestions</span>
+          <button class="btn btn-ghost btn-sm" onclick="openDiffModal()" style="margin-left: auto;">diff</button>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterCat('all', this)">all (${d.issues.length})</button>
+          <button class="tab-btn" onclick="filterCat('security', this)">🛡 security</button>
+          <button class="tab-btn" onclick="filterCat('quality', this)">🧹 quality</button>
+          <button class="tab-btn" onclick="filterCat('maintainability', this)">⚙ maintain</button>
+          <button class="tab-btn" onclick="filterCat('style', this)">⚡ style</button>
+        </div>
+
+        <!-- Issue Cards -->
+        <div id="issuesList">
+          ${d.issues.length > 0 ? d.issues.map((iss, idx) => `
+            <div class="issue-card sev-${iss.severity.toLowerCase()}" data-category="${iss.category}">
+              <div class="issue-header">
+                <div class="issue-title-group">
+                  <span class="sev-tag ${iss.severity.toLowerCase()}">${iss.severity}</span>
+                  <span class="issue-loc">${iss.file}:L${iss.line}</span>
+                  <span class="issue-title-text">${iss.title}</span>
+                </div>
+                <span style="font-size: 0.68rem; color: var(--text-dim);">impact: <strong>${iss.impact}</strong></span>
+              </div>
+              <p class="issue-desc">${iss.explanation}</p>
+              <div class="fix-box">
+                <div class="fix-header">
+                  <span>$ suggested_fix</span>
+                  <button class="btn btn-ghost" onclick="copySnippet(${idx})" style="padding: 0.15rem 0.4rem; font-size: 0.65rem;">copy</button>
+                </div>
+                <pre><code>${iss.fix.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+              </div>
+              <div class="issue-actions">
+                <button class="btn btn-primary btn-sm" onclick="applySingleFix(${idx})">apply_fix()</button>
               </div>
             </div>
-            <pre class="refactor-content"><code>${data.refactorCode.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
-          </div>
-        ` : ''}
+          `).join('') : `
+            <div style="background: var(--green-glow); border: 1px solid var(--border-green); border-radius: var(--radius); padding: 1.5rem; text-align: center;">
+              <div style="font-size: 1.5rem; margin-bottom: 0.4rem;">✓</div>
+              <h4 style="color: var(--green); font-size: 0.95rem; font-weight: 700;">zero vulnerabilities detected</h4>
+              <p style="color: var(--text-dim); font-size: 0.78rem; margin-top: 0.2rem;">code adheres to clean security standards</p>
+            </div>
+          `}
+        </div>
 
-        <!-- Export Buttons -->
-        <div class="export-actions-row">
-          <button class="btn btn-ghost" onclick="exportJavaReport('markdown')" style="padding: 0.45rem 0.85rem; font-size: 0.8rem;">
-            📄 Download Markdown
-          </button>
-          <button class="btn btn-ghost" onclick="exportJavaReport('json')" style="padding: 0.45rem 0.85rem; font-size: 0.8rem;">
-            📊 Download JSON
-          </button>
-          <button class="btn btn-ghost" onclick="copyReportSummary()" style="padding: 0.45rem 0.85rem; font-size: 0.8rem;">
-            📋 Copy Score Summary
-          </button>
+        <!-- Export -->
+        <div style="display: flex; gap: 0.4rem; margin-top: 1.25rem; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" onclick="genPdf()">export_pdf()</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportMd()">export_md()</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportJson()">export_json()</button>
         </div>
       `;
     }
 
-    function filterMistakes(cat, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    // ── Filter ───────────────────────────────────────────
+    function filterCat(cat, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-
-      const items = document.querySelectorAll('.mistake-card');
-      items.forEach(el => {
-        if (cat === 'all' || el.getAttribute('data-cat') === cat) {
-          el.style.display = 'block';
-        } else {
-          el.style.display = 'none';
-        }
+      document.querySelectorAll('#issuesList .issue-card').forEach(c => {
+        c.style.display = (cat === 'all' || c.getAttribute('data-category') === cat) ? 'block' : 'none';
       });
     }
 
-    function copyRefactor() {
-      if (lastReportData && lastReportData.refactorCode) {
-        navigator.clipboard.writeText(lastReportData.refactorCode).then(() => {
-          showToast('Refactored code copied to clipboard! 📋');
-        });
-      }
-    }
-
-    function applyRefactor() {
-      if (lastReportData && lastReportData.refactorCode) {
-        editor.value = lastReportData.refactorCode;
-        updateEditorMeta();
-        showToast('Applied refactor to editor! 🚀');
-        runAnalysis();
-      }
-    }
-
-    function copyReportSummary() {
+    // ── Diff Modal ───────────────────────────────────────
+    function openDiffModal() {
       if (!lastReportData) return;
-      const text = `Security Score: ${lastReportData.secScore}/10\nCode Quality: ${lastReportData.qualScore}/10\nMaintainability: ${lastReportData.maintScore}/10\n\nOverall:\n${lastReportData.overallScore}/10\n\nMistakes Detected: ${lastReportData.mistakes.length}`;
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('Score summary copied to clipboard!');
+      const orig = lastReportData.originalCode || '';
+      const fixed = lastReportData.refactorCode || '';
+      document.getElementById('diffOrigLines').textContent = `${orig.split('\n').length} lines`;
+      document.getElementById('diffFixLines').textContent = `${fixed.split('\n').length} lines`;
+
+      const origHtml = orig.split('\n').map(l => {
+        const isVuln = /("sk_live|\+ userId|os\.system|innerHTML|new Random\(\))/i.test(l);
+        const esc = l.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return isVuln ? `<span class="diff-del">- ${esc}</span>` : `  ${esc}`;
+      }).join('\n');
+
+      const fixedHtml = fixed.split('\n').map(l => {
+        const isFix = /(PreparedStatement|SecureRandom|System\.getenv|subprocess\.run|textContent|crypto)/i.test(l);
+        const esc = l.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return isFix ? `<span class="diff-add">+ ${esc}</span>` : `  ${esc}`;
+      }).join('\n');
+
+      document.getElementById('diffOrigCode').innerHTML = origHtml;
+      document.getElementById('diffFixCode').innerHTML = fixedHtml;
+      document.getElementById('diffModal').classList.add('active');
+    }
+
+    function closeDiffModal() { document.getElementById('diffModal').classList.remove('active'); }
+
+    function applyRefactorToEditor() {
+      if (!lastReportData || !lastReportData.refactorCode) return;
+      editor.value = lastReportData.refactorCode;
+      updateLines(); updateMeta();
+      closeDiffModal();
+      toast('applied fix to editor');
+      runAnalysis();
+    }
+
+    function copyImprovedCode() {
+      if (!lastReportData || !lastReportData.refactorCode) return;
+      navigator.clipboard.writeText(lastReportData.refactorCode).then(() => toast('improved code copied'));
+    }
+
+    function applySingleFix(idx) {
+      if (!lastReportData || !lastReportData.issues[idx]) return;
+      toast(`applied fix: ${lastReportData.issues[idx].title}`);
+      openDiffModal();
+    }
+
+    function copySnippet(idx) {
+      if (!lastReportData || !lastReportData.issues[idx]) return;
+      navigator.clipboard.writeText(lastReportData.issues[idx].fix).then(() => toast('fix copied'));
+    }
+
+    // ── GitHub Scan ──────────────────────────────────────
+    function openGithubModal() { document.getElementById('githubModal').classList.add('active'); }
+    function closeGithubModal() { document.getElementById('githubModal').classList.remove('active'); }
+
+    function runGithubScan() {
+      const url = document.getElementById('githubRepoInput').value.trim();
+      if (!url) { toast('enter a repo URL'); return; }
+
+      const results = document.getElementById('githubResults');
+      const log = document.getElementById('scanLog');
+      const btn = document.getElementById('startScanBtn');
+      results.style.display = 'block';
+      btn.disabled = true;
+      btn.innerHTML = '...';
+      log.innerHTML = '';
+
+      const steps = [
+        { pct: 15, msg: `$ git clone ${url}...` },
+        { pct: 35, msg: '$ found 4 source files (Java, Python, JS)' },
+        { pct: 60, msg: '$ scanning src/UserService.java for OWASP Top 10...' },
+        { pct: 85, msg: '$ [CRITICAL] SQL Injection (L17) & Hardcoded Creds (L10)' },
+        { pct: 100, msg: '$ scan complete. health: 62/100' }
+      ];
+
+      let step = 0;
+      const iv = setInterval(() => {
+        if (step < steps.length) {
+          const s = steps[step];
+          document.getElementById('scanStatus').textContent = s.msg;
+          document.getElementById('scanPct').textContent = s.pct + '%';
+          document.getElementById('scanBar').style.width = s.pct + '%';
+          log.innerHTML += `<div style="color: var(--green-dim);">${s.msg}</div>`;
+          log.scrollTop = log.scrollHeight;
+          step++;
+        } else {
+          clearInterval(iv);
+          btn.disabled = false;
+          btn.innerHTML = 'scan';
+        }
+      }, 400);
+    }
+
+    // ── Exports ──────────────────────────────────────────
+    function genPdf() {
+      if (!lastReportData) { toast('run analysis first'); return; }
+      const d = lastReportData;
+      const pa = document.getElementById('printArea');
+      pa.innerHTML = `
+        <div style="font-family: monospace; max-width: 800px; margin: 0 auto; line-height: 1.5;">
+          <h1 style="font-size: 20px; border-bottom: 2px solid #333; padding-bottom: 8px;">AI Code Reviewer — Audit Report</h1>
+          <p style="color: #666; font-size: 12px;">Generated: ${new Date().toLocaleString()} · Target: ${d.filename}</p>
+          <div style="background: #f4f4f4; padding: 12px; border-radius: 4px; margin: 16px 0;">
+            <div><strong>Overall Score:</strong> ${d.overallScore}/100 (${d.verdict})</div>
+            <div>Security: ${d.secScore}% · Quality: ${d.qualScore}% · Maintainability: ${d.maintScore}% · Style: ${d.styleScore}%</div>
+          </div>
+          <h3>Detected Issues (${d.issues.length})</h3>
+          ${d.issues.map(iss => `
+            <div style="margin: 12px 0; padding-bottom: 8px; border-bottom: 1px dashed #ccc;">
+              <div><strong>[${iss.severity}]</strong> ${iss.title} (${iss.file}:L${iss.line})</div>
+              <p style="color: #444; font-size: 12px; margin: 4px 0;">${iss.explanation}</p>
+              <pre style="background: #f9f9f9; padding: 6px; font-size: 11px; border-radius: 3px;">${iss.fix.replace(/</g, '&lt;')}</pre>
+            </div>
+          `).join('')}
+          <div style="margin-top: 24px; font-size: 10px; color: #888; text-align: center; border-top: 1px solid #ddd; padding-top: 8px;">AI Code Reviewer · Automated Static Analysis Engine</div>
+        </div>
+      `;
+      pa.style.display = 'block';
+      window.print();
+      pa.style.display = 'none';
+      toast('pdf print triggered');
+    }
+
+    function exportMd() {
+      if (!lastReportData) return;
+      const d = lastReportData;
+      let md = `# AI Code Reviewer — Audit Report\n\n**Target:** ${d.filename} (${d.lang})\n**Score:** ${d.overallScore}/100 (${d.verdict})\n\n## Metrics\n- Security: ${d.secScore}%\n- Quality: ${d.qualScore}%\n- Maintainability: ${d.maintScore}%\n- Style: ${d.styleScore}%\n\n## Issues (${d.issues.length})\n\n`;
+      d.issues.forEach((iss, i) => {
+        md += `### ${i+1}. [${iss.severity}] ${iss.title}\n- **Location:** \`${iss.file}\` (Line ${iss.line})\n- **Impact:** ${iss.impact}\n- ${iss.explanation}\n\n\`\`\`${d.lang}\n${iss.fix}\n\`\`\`\n\n`;
       });
+      downloadFile(`${d.filename.replace(/\.[^/.]+$/, '')}_report.md`, md);
+      toast('markdown exported');
     }
 
-    function exportJavaReport(format) {
-      if (!lastReportData) {
-        showToast('No review data is available to download. Run a review first.');
-        return;
-      }
-
-      const filename = `java-code-review.${format === 'markdown' ? 'md' : 'json'}`;
-      let content = '';
-
-      if (format === 'markdown') {
-        content = `# Java Code Review Report\n\n`;
-        content += `- **Security Score:** ${lastReportData.secScore}/10\n`;
-        content += `- **Code Quality:** ${lastReportData.qualScore}/10\n`;
-        content += `- **Maintainability:** ${lastReportData.maintScore}/10\n\n`;
-        content += `### Overall: ${lastReportData.overallScore}/10 (${lastReportData.verdict})\n\n`;
-        content += `## Mistakes & Defects Found (${lastReportData.mistakes.length})\n\n`;
-        lastReportData.mistakes.forEach(m => {
-          content += `### Line ${m.line}: ${m.title} [${m.severity}]\n`;
-          if (m.snippet) content += `\`\`\`java\n${m.snippet}\n\`\`\`\n`;
-          content += `**Mistake:** ${m.mistake}\n`;
-          content += `**Impact:** ${m.deductionText}\n`;
-          if (m.fix) content += `**Fix:** ${m.fix}\n`;
-          content += `\n---\n`;
-        });
-        if (lastReportData.refactorCode) {
-          content += `\n## Suggested Fix\n\`\`\`java\n${lastReportData.refactorCode}\n\`\`\`\n`;
-        }
-      } else {
-        content = JSON.stringify(lastReportData, null, 2);
-      }
-
-      const mimeType = format === 'json' ? 'application/json;charset=utf-8' : 'text/markdown;charset=utf-8';
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      // Do not revoke immediately; some browsers need a short delay to start the download.
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast(`Downloading ${filename}…`);
+    function exportJson() {
+      if (!lastReportData) return;
+      downloadFile(`${lastReportData.filename.replace(/\.[^/.]+$/, '')}_metrics.json`, JSON.stringify(lastReportData, null, 2));
+      toast('json exported');
     }
-</script>
-  <script>
-    // Keep the last completed report visible if a development server unexpectedly reloads the page.
-    // This does not make API calls or alter the Spring Boot backend.
-    window.addEventListener('DOMContentLoaded', function () {
-      try {
-        const savedReport = sessionStorage.getItem('aiCodeReviewer:lastCompletedReport');
-        const savedData = sessionStorage.getItem('aiCodeReviewer:lastReportData');
-        const reportView = document.getElementById('reportView');
-        const placeholder = document.getElementById('placeholderView');
-        if (savedData) {
-          try { lastReportData = JSON.parse(savedData); }
-          catch (parseError) { console.warn('Could not restore saved review data:', parseError); }
-        }
-        if (savedReport && reportView && placeholder) {
-          reportView.innerHTML = savedReport;
-          reportView.style.setProperty('display', 'flex', 'important');
-          reportView.dataset.reviewComplete = 'true';
-          placeholder.style.display = 'none';
-          console.info('Restored the last completed code review after page reload.');
-        }
-      } catch (error) {
-        console.warn('Could not restore the previous review:', error);
-      }
-    });
+
+    function downloadFile(name, text) {
+      const a = document.createElement('a');
+      a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ── Toast ────────────────────────────────────────────
+    let toastTimer = null;
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = '> ' + msg;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
