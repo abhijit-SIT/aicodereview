@@ -2148,9 +2148,20 @@ public class PaymentService {
       }
 
       // 3. Potential Division by Zero [-8]
+      const zeroVars = new Set();
+      for (let i = 0; i < lines.length; i++) {
+        const mZ = lines[i].match(/\b(?:int|long|double|float|var)\s+([a-zA-Z_]\w*)\s*=\s*0\b/);
+        if (mZ) zeroVars.add(mZ[1]);
+      }
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
-        if (/\/\s*0\b|\bdivide\s*\([^,]+,\s*(0\b|[a-zA-Z_]\w*\b)/i.test(l)) {
+        let isDivZero = /\/\s*0\b|\bdivide\s*\([^,]+,\s*(0\b|[a-zA-Z_]\w*\b)/i.test(l);
+        if (!isDivZero && zeroVars.size > 0) {
+          for (const zv of zeroVars) {
+            if (new RegExp(`\\/\\s*${zv}\\b`).test(l)) { isDivZero = true; break; }
+          }
+        }
+        if (isDivZero) {
           qualD += 25;
           deductions.push({ points: 8, rule: "Division by Zero", line: i + 1 });
           issues.push({
@@ -2264,7 +2275,7 @@ public class PaymentService {
       // 9. Magic Numbers [-2]
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
-        if (/(?:[=<>+*/,(]s*)([2-9]d*|d{2,})(?:s*[;,)+-*/])/g.test(l) && !l.includes("numbers =") && !l.includes("String API_KEY")) {
+        if (/(?:[=<>+*/,(]\s*)([2-9]\d*|\d{2,})(?:\s*[;,)+*/\-])/g.test(l) && !l.includes("numbers =") && !l.includes("String API_KEY")) {
           styleD += 15;
           deductions.push({ points: 2, rule: "Magic Numbers", line: i + 1 });
           issues.push({
@@ -2317,7 +2328,7 @@ public class PaymentService {
       smartFix = smartFix.replace(/(\b\w+)\s*==\s*("[^"]+")/g, '$1.equals($2)');
       smartFix = smartFix.replace(/("[^"]+")\s*==\s*(\b\w+)/g, '$1.equals($2)');
       smartFix = smartFix.replace(/(<=\s*\w+\.length)/g, m => m.replace('<=', '<'));
-      if (smartFix.includes("int b = 0;") && smartFix.includes("divide(a, b)")) {
+      if (smartFix.includes("int b = 0;") && (smartFix.includes("divide(a, b)") || smartFix.includes("/ b") || smartFix.includes("/b"))) {
         smartFix = smartFix.replace("int b = 0;", "int b = 2; // Fixed: Divisor must be non-zero");
       }
 
@@ -2441,8 +2452,7 @@ public class PaymentService {
           </div>
         </div>
 
-        `;
-<!-- Score Card -->
+        <!-- Score Card -->
         <div class="score-card">
           <div class="gauge-box">
             <svg viewBox="0 0 100 100">
